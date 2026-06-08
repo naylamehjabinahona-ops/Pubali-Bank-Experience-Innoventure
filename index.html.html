@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Pubali Bank — Next & Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --next-primary: #0AF5A5;
+  --next-secondary: #00C27E;
+  --next-bg: #0A1628;
+  --next-card: #111F38;
+  --next-card2: #152540;
+  --next-accent: #FF6B35;
+  --pro-primary: #FFD700;
+  --pro-secondary: #FF6B6B;
+  --pro-bg: #0D0D14;
+  --pro-card: #17172A;
+  --pro-card2: #1E1E35;
+  --pro-accent: #8B5CF6;
+  --text-white: #FFFFFF;
+  --text-muted: rgba(255,255,255,0.55);
+  --text-dim: rgba(255,255,255,0.3);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #050A14;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.phone-wrap {
+  width: 390px;
+  height: 844px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 44px;
+  box-shadow: 0 0 0 2px #222, 0 0 0 4px #111, 0 40px 80px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.08);
+  background: var(--next-bg);
+}
+
+/* SCREENS */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  flex-direction: column;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: flex; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes shimmer { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+@keyframes scoreAnim { from { stroke-dashoffset: 440; } }
+@keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes glow { 0%,100% { box-shadow:0 0 20px rgba(10,245,165,0.3); } 50% { box-shadow:0 0 40px rgba(10,245,165,0.6); } }
+@keyframes ripple { 0% { transform:scale(0); opacity:0.6; } 100% { transform:scale(3); opacity:0; } }
+
+/* SHARED COMPONENTS */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px 6px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-white);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.nav-bar {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 12px 0 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  position: sticky; bottom: 0;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer; transition: var(--transition);
+  padding: 6px 12px; border-radius: 12px;
+  border: none; background: none;
+}
+.nav-item.active { color: var(--next-primary); }
+.nav-item svg { width:22px; height:22px; }
+.pro-mode .nav-item.active { color: var(--pro-primary); }
+
+.btn-primary {
+  width: 100%; padding: 16px;
+  border-radius: var(--radius-md);
+  border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px; font-weight: 600;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-next { background: linear-gradient(135deg, var(--next-primary), var(--next-secondary)); color: #000; }
+.btn-pro { background: linear-gradient(135deg, var(--pro-primary), #FFA500); color: #000; }
+
+.card-glass {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--text-white);
+  margin-bottom: 16px;
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.chip-green { background: rgba(10,245,165,0.15); color: var(--next-primary); }
+.chip-yellow { background: rgba(255,215,0,0.15); color: var(--pro-primary); }
+.chip-red { background: rgba(255,107,107,0.15); color: #FF6B6B; }
+.chip-purple { background: rgba(139,92,246,0.15); color: #8B5CF6; }
+
+input {
+  width: 100%; padding: 14px 16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-md);
+  color: var(--text-white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: var(--transition);
+}
+input:focus { border-color: var(--next-primary); background: rgba(10,245,165,0.05); }
+input::placeholder { color: var(--text-dim); }
+
+label { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; display: block; }
+
+.toggle-switch {
+  width: 46px; height: 26px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 13px;
+  position: relative; cursor: pointer;
+  transition: var(--transition); flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--next-primary); }
+.toggle-switch::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px;
+  background: white; border-radius: 50%;
+  top: 3px; left: 3px;
+  transition: var(--transition);
+}
+.toggle-switch.on::after { left: 23px; }
+.pro-mode .toggle-switch.on { background: var(--pro-primary); }
+
+.progress-bar {
+  height: 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--next-primary), var(--next-secondary));
+  transition: width 1s ease;
+}
+
+/* ===== SPLASH SCREEN ===== */
+#screen-splash {
+  background: linear-gradient(160deg, #050A14 0%, #0A1628 50%, #0D2044 100%);
+  justify-content: center; align-items: center;
+}
+.splash-logo {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  animation: fadeUp 0.8s ease forwards;
+}
+.splash-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--next-primary), #00A86B);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 60px rgba(10,245,165,0.4);
+  animation: glow 2s ease infinite;
+}
+.splash-logo h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px; font-weight: 800;
+  color: white;
+}
+.splash-logo p { color: var(--text-muted); font-size: 14px; }
+.splash-dots { display: flex; gap: 8px; margin-top: 40px; }
+.splash-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--next-primary);
+  animation: bounce 1.2s ease infinite;
+}
+.splash-dot:nth-child(2) { animation-delay: 0.2s; }
+.splash-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ===== AUTH SCREENS ===== */
+#screen-login, #screen-signup {
+  background: linear-gradient(160deg, #050A14 0%, #0A1628 60%, #0A0A1A 100%);
+  padding: 0;
+}
+.auth-header {
+  padding: 60px 28px 32px;
+  background: linear-gradient(180deg, rgba(10,245,165,0.08) 0%, transparent 100%);
+}
+.auth-header .back-btn {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; margin-bottom: 24px; border: none;
+  color: white;
+}
+.auth-logo-small {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--next-primary), #00A86B);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.auth-header h2 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:white; }
+.auth-header p { color: var(--text-muted); font-size:14px; margin-top:6px; }
+.auth-form { padding: 0 28px 40px; display:flex; flex-direction:column; gap:16px; }
+.auth-divider {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--text-dim); font-size: 13px;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: var(--transition);
+  font-family: 'DM Sans', sans-serif;
+}
+.social-btn:hover { background: rgba(255,255,255,0.1); }
+.auth-link { text-align:center; color:var(--text-muted); font-size:14px; }
+.auth-link span { color: var(--next-primary); cursor: pointer; font-weight:600; }
+
+/* ===== eKYC SCREENS ===== */
+#screen-kyc, #screen-kyc-selfie, #screen-kyc-success {
+  background: linear-gradient(160deg, #050A14 0%, #0A1628 100%);
+  padding: 0;
+}
+.kyc-step-indicator {
+  display: flex; gap: 8px; padding: 0 28px 20px;
+}
+.kyc-step {
+  height: 4px; border-radius: 2px; flex: 1;
+  background: rgba(255,255,255,0.1);
+  transition: var(--transition);
+}
+.kyc-step.done { background: var(--next-primary); }
+.kyc-camera-box {
+  width: 100%; aspect-ratio: 3/4;
+  max-height: 280px;
+  background: #0A1628;
+  border: 2px dashed rgba(10,245,165,0.4);
+  border-radius: var(--radius-lg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.kyc-camera-box .scan-line {
+  position: absolute; width: 80%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--next-primary), transparent);
+  animation: scanMove 2s ease infinite;
+  top: 20%;
+}
+@keyframes scanMove { 0%,100%{top:20%} 50%{top:75%} }
+.face-outline {
+  width: 120px; height: 140px;
+  border: 3px solid rgba(10,245,165,0.5);
+  border-radius: 60px 60px 50px 50px;
+}
+.kyc-success-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--next-primary), var(--next-secondary));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  animation: pulse 0.6s ease 3;
+  margin: 0 auto 20px;
+}
+
+/* ===== DASHBOARD ===== */
+#screen-dashboard {
+  background: var(--next-bg);
+}
+#screen-dashboard.pro-mode { background: var(--pro-bg); }
+
+.mode-toggle-bar {
+  display: flex; gap: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px; padding: 4px;
+  margin: 0 20px 20px;
+}
+.mode-tab {
+  flex: 1; padding: 10px;
+  border-radius: 10px; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  color: var(--text-muted); background: none;
+}
+.mode-tab.active-next { background: linear-gradient(135deg,var(--next-primary),var(--next-secondary)); color: #000; }
+.mode-tab.active-pro { background: linear-gradient(135deg,var(--pro-primary),#FFA500); color: #000; }
+
+.balance-card {
+  margin: 0 20px 20px;
+  padding: 24px;
+  background: linear-gradient(135deg, #0AF5A5 0%, #00C27E 40%, #0072FF 100%);
+  border-radius: var(--radius-lg);
+  position: relative; overflow: hidden;
+}
+.balance-card.pro-style {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border: 1px solid rgba(255,215,0,0.2);
+}
+.balance-card::before {
+  content: ''; position: absolute;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  top: -60px; right: -40px;
+}
+.balance-label { font-size: 12px; font-weight: 600; opacity: 0.7; color: #000; margin-bottom: 4px; }
+.balance-card.pro-style .balance-label { color: var(--text-muted); }
+.balance-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px; font-weight: 800;
+  color: #000;
+}
+.balance-card.pro-style .balance-amount { color: var(--pro-primary); }
+.balance-sub { font-size: 13px; opacity: 0.7; color: #000; margin-top: 4px; }
+.balance-card.pro-style .balance-sub { color: var(--text-muted); }
+.balance-actions {
+  display: flex; gap: 12px; margin-top: 20px;
+}
+.balance-action-btn {
+  flex: 1; padding: 10px 0;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.2);
+  border: none; cursor: pointer;
+  color: #000; font-size: 12px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  transition: var(--transition); display: flex;
+  flex-direction: column; align-items: center; gap: 4px;
+}
+.balance-card.pro-style .balance-action-btn { color: white; background: rgba(255,255,255,0.1); }
+
+.quick-actions {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 12px; margin: 0 20px 24px;
+}
+.qa-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  cursor: pointer; transition: var(--transition);
+}
+.qa-item:active { transform: scale(0.92); }
+.qa-icon {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.qa-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-align:center; }
+
+.section-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 0 20px 12px;
+}
+.see-all { font-size: 13px; color: var(--next-primary); cursor: pointer; font-weight: 600; }
+.pro-mode .see-all { color: var(--pro-primary); }
+
+.tx-list { margin: 0 20px; display: flex; flex-direction: column; gap: 2px; }
+.tx-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--next-card);
+  border-radius: var(--radius-md);
+  margin-bottom: 6px;
+  cursor: pointer; transition: var(--transition);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.tx-item:active { transform: scale(0.98); }
+.tx-icon {
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.tx-info { flex: 1; }
+.tx-name { font-size: 14px; font-weight: 600; color: white; }
+.tx-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.tx-amount { font-size: 15px; font-weight: 700; }
+.tx-amount.debit { color: #FF6B6B; }
+.tx-amount.credit { color: var(--next-primary); }
+
+.notif-list { margin: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+.notif-item {
+  display: flex; gap: 12px; padding: 14px 16px;
+  background: var(--next-card);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--next-primary); flex-shrink:0; margin-top:5px; }
+.notif-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.notif-time { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+/* ===== CARDS SCREEN ===== */
+#screen-cards {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.card-3d {
+  margin: 0 20px 24px;
+  height: 200px;
+  border-radius: 20px;
+  position: relative; overflow: hidden;
+  cursor: pointer; transition: transform 0.3s ease;
+}
+.card-3d:active { transform: scale(0.97) rotateY(3deg); }
+.next-card-bg {
+  background: linear-gradient(135deg, #0A1628 0%, #0D2040 50%, #0A2855 100%);
+  border: 1px solid rgba(10,245,165,0.2);
+}
+.pro-card-bg {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0D0D1A 50%, #100020 100%);
+  border: 1px solid rgba(255,215,0,0.3);
+}
+.card-3d::before {
+  content: ''; position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  top: -100px; right: -100px;
+}
+.next-card-bg::before { background: radial-gradient(circle, rgba(10,245,165,0.15) 0%, transparent 70%); }
+.pro-card-bg::before { background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%); }
+.card-inner { padding: 24px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.card-logo { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; }
+.card-logo span { font-size:11px; display:block; font-weight:500; opacity:0.6; }
+.card-type-badge {
+  position: absolute; top: 20px; right: 20px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 700;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+.card-number { font-size: 15px; letter-spacing: 3px; color: rgba(255,255,255,0.5); }
+.card-holder { color: white; font-size: 13px; font-weight: 600; }
+.card-expiry { color: var(--text-muted); font-size: 12px; }
+.card-chip {
+  width: 32px; height: 24px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: 6px; margin-bottom: 8px;
+}
+.contactless-icon { font-size: 20px; opacity: 0.7; }
+.tap-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 20px;
+  background: rgba(10,245,165,0.15);
+  color: var(--next-primary);
+  font-size: 10px; font-weight: 600;
+  animation: pulse 2s ease infinite;
+}
+.credit-bar { margin: 0 20px; }
+.credit-labels { display:flex; justify-content:space-between; margin-bottom:8px; }
+.credit-label-item { font-size:12px; color:var(--text-muted); }
+.credit-label-item span { color:white; font-weight:600; display:block; font-size:15px; }
+
+.card-controls-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin: 0 20px;
+}
+.card-ctrl {
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.card-ctrl-label { font-size: 13px; color: var(--text-muted); }
+.card-ctrl-row { display:flex; justify-content:space-between; align-items:center; }
+.card-ctrl-title { font-size: 14px; font-weight: 600; color: white; }
+
+.limit-slider {
+  width: 100%; appearance: none;
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--next-primary) 60%, rgba(255,255,255,0.1) 60%);
+  outline: none; cursor: pointer;
+}
+.limit-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--next-primary);
+  border: 2px solid white;
+}
+
+/* ===== WALLET SCREEN ===== */
+#screen-wallet {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.currency-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 20px 16px;
+  scrollbar-width: none;
+}
+.currency-card {
+  flex-shrink: 0; width: 160px; padding: 20px 16px;
+  border-radius: var(--radius-lg);
+  cursor: pointer; transition: var(--transition);
+  position: relative;
+}
+.currency-card:active { transform: scale(0.96); }
+.currency-card.bdt { background: linear-gradient(135deg,#0AF5A5,#00C27E); }
+.currency-card.usd { background: linear-gradient(135deg,#4A9FFF,#0072FF); }
+.currency-card.gbp { background: linear-gradient(135deg,#9B59B6,#8E44AD); }
+.currency-card.eur { background: linear-gradient(135deg,#E74C3C,#C0392B); }
+.currency-card.active-curr { transform: scale(1.04); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+.curr-flag { font-size: 24px; margin-bottom: 8px; }
+.curr-code { font-size: 11px; font-weight: 700; opacity: 0.7; color: #000; }
+.curr-amount { font-family:'Syne',sans-serif; font-size: 20px; font-weight: 800; color: #000; }
+.curr-rate { font-size: 11px; opacity: 0.6; color: #000; margin-top: 4px; }
+
+.exchange-box {
+  margin: 0 20px 20px;
+  background: var(--next-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.exchange-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.exchange-from, .exchange-to {
+  flex: 1; padding: 12px 16px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.exchange-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+.exchange-value { font-size: 20px; font-weight: 700; color: white; }
+.exchange-curr { font-size: 12px; color: var(--text-muted); }
+.exchange-arrow {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg,var(--next-primary),var(--next-secondary));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #000; font-weight: bold;
+  cursor: pointer; flex-shrink: 0;
+}
+
+/* ===== SAVINGS SCREEN ===== */
+#screen-savings {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.roundup-box {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, rgba(10,245,165,0.1), rgba(0,114,255,0.1));
+  border: 1px solid rgba(10,245,165,0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.roundup-demo {
+  display: flex; gap: 8px; margin-top: 12px; align-items: center;
+}
+.roundup-tx {
+  flex: 1; padding: 8px 12px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-sm);
+  font-size: 13px; color: white;
+}
+.roundup-arrow { color: var(--next-primary); font-size: 18px; }
+.roundup-saved {
+  padding: 8px 12px;
+  background: rgba(10,245,165,0.15);
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700;
+  color: var(--next-primary);
+}
+
+.pot-cards { margin: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.pot-card {
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  cursor: pointer; transition: var(--transition);
+}
+.pot-card:active { transform: scale(0.98); }
+.pot-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.pot-icon { font-size: 28px; }
+.pot-name { font-size: 15px; font-weight: 700; color: white; }
+.pot-target { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.pot-amount { font-family:'Syne',sans-serif; font-size: 18px; font-weight: 800; color: var(--next-primary); text-align:right; }
+.pot-pct { font-size: 11px; color: var(--text-muted); text-align:right; }
+.pot-history { margin-top: 12px; }
+.pot-hist-item { font-size: 12px; color: var(--text-muted); padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.04); display:flex; justify-content:space-between; }
+.pot-hist-item span { color: var(--next-primary); font-weight:600; }
+
+.auto-invest-box {
+  margin: 20px 20px 0;
+  background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,165,0,0.08));
+  border: 1px solid rgba(255,215,0,0.2);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+.invest-event {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px; background: rgba(255,215,0,0.08);
+  border-radius: var(--radius-md); margin-top: 12px;
+}
+.invest-event .event-icon { font-size: 24px; }
+.invest-event-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.invest-event-text strong { color: white; }
+
+/* ===== LOANS SCREEN ===== */
+#screen-loans {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.loan-card {
+  margin: 0 20px 16px;
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.loan-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; }
+.loan-title { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; color:white; }
+.loan-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.loan-icon { font-size: 32px; }
+.amount-selector {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.amount-btn {
+  width: 36px; height: 36px;
+  background: rgba(10,245,165,0.1);
+  border: 1px solid rgba(10,245,165,0.2);
+  border-radius: 50%; color: var(--next-primary);
+  font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition); border: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.amount-display {
+  flex: 1; text-align: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: white;
+}
+.emi-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; margin-bottom: 16px;
+}
+.emi-option {
+  padding: 10px 8px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  text-align: center; cursor: pointer; transition: var(--transition);
+}
+.emi-option.selected {
+  background: rgba(10,245,165,0.1);
+  border-color: var(--next-primary);
+}
+.emi-months { font-size: 13px; font-weight: 700; color: white; }
+.emi-amount { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.purpose-grid {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 10px; margin-bottom: 16px;
+}
+.purpose-btn {
+  padding: 12px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: white; font-size: 13px; cursor: pointer;
+  transition: var(--transition); text-align: center;
+  font-family: 'DM Sans', sans-serif;
+}
+.purpose-btn.selected {
+  background: rgba(10,245,165,0.1);
+  border-color: var(--next-primary); color: var(--next-primary);
+}
+.purpose-btn span { display:block; font-size:20px; margin-bottom:4px; }
+
+/* ===== FREELANCER SCREEN ===== */
+#screen-freelancer {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.freelancer-hero {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, #0A1E3D, #0D2855);
+  border: 1px solid rgba(10,245,165,0.15);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.usd-total { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; }
+.usd-total span { color: var(--next-primary); }
+.income-cert {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: rgba(10,245,165,0.08);
+  border: 1px solid rgba(10,245,165,0.2);
+  border-radius: var(--radius-md);
+  margin-top: 12px; cursor: pointer;
+}
+.chart-bars {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 100px; margin: 0 20px 20px;
+  padding: 0 4px;
+}
+.chart-bar {
+  flex: 1; border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--next-primary), rgba(10,245,165,0.3));
+  position: relative; cursor: pointer; transition: var(--transition);
+  min-height: 20px;
+}
+.chart-bar:active { opacity: 0.7; }
+.chart-bar .bar-label {
+  position: absolute; top: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px; color: var(--text-muted); white-space: nowrap;
+}
+.chart-bar.highlight { background: linear-gradient(180deg, #FF6B35, rgba(255,107,53,0.4)); }
+.chart-months {
+  display: flex; gap: 6px; margin: 0 20px 20px;
+}
+.chart-month { flex: 1; text-align: center; font-size: 10px; color: var(--text-dim); }
+
+/* ===== SUBSCRIPTIONS SCREEN ===== */
+#screen-subs {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.sub-cards { margin: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.sub-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px;
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  cursor: pointer; transition: var(--transition);
+}
+.sub-logo {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800;
+  flex-shrink: 0;
+}
+.sub-netflix { background: linear-gradient(135deg,#E50914,#B20710); color:white; font-size:12px; font-family:'Syne',sans-serif; }
+.sub-chatgpt { background: linear-gradient(135deg,#10A37F,#1A7F64); color:white; font-size:12px; font-family:'Syne',sans-serif; }
+.sub-canva { background: linear-gradient(135deg,#00C4CC,#009FAA); color:white; font-size:10px; font-family:'Syne',sans-serif; }
+.sub-coursera { background: linear-gradient(135deg,#0056D2,#003D9E); color:white; font-size:11px; font-family:'Syne',sans-serif; }
+.sub-info { flex: 1; }
+.sub-name { font-size: 15px; font-weight: 600; color: white; }
+.sub-price { font-size: 12px; color: var(--text-muted); }
+.sub-cashback { font-size: 12px; color: var(--next-primary); font-weight: 600; }
+
+/* ===== INSIGHTS SCREEN (PRO) ===== */
+#screen-insights {
+  background: var(--pro-bg);
+  padding-bottom: 100px;
+}
+.pie-chart-wrap {
+  display: flex; justify-content: center; margin: 0 20px 20px;
+}
+.pie-chart-wrap svg { width: 180px; height: 180px; }
+.insights-legend { margin: 0 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.legend-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: var(--pro-card);
+  border-radius: var(--radius-md);
+}
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink:0; }
+.legend-label { flex: 1; font-size: 14px; color: white; font-weight: 500; }
+.legend-pct { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.legend-amount { font-size: 14px; font-weight: 700; }
+.budget-alert {
+  margin: 0 20px 16px;
+  padding: 14px 16px;
+  background: rgba(255,107,107,0.1);
+  border: 1px solid rgba(255,107,107,0.3);
+  border-radius: var(--radius-md);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.projection-box {
+  margin: 0 20px;
+  background: var(--pro-card);
+  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+/* ===== PUBALI SCORE SCREEN ===== */
+#screen-score {
+  background: linear-gradient(160deg, #050A14, #0A0A1F);
+  padding-bottom: 100px;
+}
+.score-meter-wrap {
+  display: flex; justify-content: center;
+  padding: 30px 20px 0;
+}
+.score-meter-wrap svg { overflow: visible; }
+.score-arc-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 16; stroke-linecap: round; }
+.score-arc-fill {
+  fill: none; stroke-width: 16; stroke-linecap: round;
+  stroke-dasharray: 440;
+  stroke-dashoffset: 440;
+  animation: scoreAnim 2s ease forwards;
+  transition: stroke-dashoffset 1.5s ease;
+}
+.score-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px; font-weight: 800;
+  fill: white; text-anchor: middle;
+}
+.score-label-text { fill: rgba(255,255,255,0.5); font-size: 13px; text-anchor: middle; }
+.score-tiers { margin: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.tier-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+.tier-card.unlocked {
+  border-color: rgba(10,245,165,0.3);
+  background: rgba(10,245,165,0.05);
+}
+.tier-badge {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.tier-info { flex: 1; }
+.tier-name { font-size: 14px; font-weight: 700; color: white; }
+.tier-benefit { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.tier-score { font-size: 13px; font-weight: 700; }
+
+/* ===== REWARDS SCREEN ===== */
+#screen-rewards {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.points-hero {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, #2D1B69, #1A0E40);
+  border: 1px solid rgba(139,92,246,0.3);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+}
+.points-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px; font-weight: 800;
+  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nibbles-tasks { margin: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.task-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  cursor: pointer; transition: var(--transition);
+}
+.task-item:active { transform: scale(0.98); }
+.task-item.done {
+  background: rgba(10,245,165,0.05);
+  border-color: rgba(10,245,165,0.2);
+}
+.task-icon-wrap {
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  background: rgba(255,255,255,0.06);
+}
+.task-info { flex: 1; }
+.task-name { font-size: 14px; font-weight: 600; color: white; }
+.task-pts { font-size: 12px; color: var(--text-muted); }
+.task-streak {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.streak-badge {
+  padding: 3px 8px; border-radius: 20px;
+  background: rgba(255,165,0,0.15);
+  color: #FFA500; font-size: 11px; font-weight: 700;
+}
+.streak-mult {
+  font-size: 12px; font-weight: 700;
+  color: #FF6B35;
+}
+
+/* ===== BILL PAYMENT SCREEN ===== */
+#screen-bills {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.bill-categories {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 12px; margin: 0 20px;
+}
+.bill-cat {
+  background: var(--next-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  cursor: pointer; transition: var(--transition);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.bill-cat:active { transform: scale(0.96); }
+.bill-cat.selected {
+  border-color: var(--next-primary);
+  background: rgba(10,245,165,0.05);
+}
+.bill-icon { font-size: 32px; }
+.bill-name { font-size: 13px; font-weight: 600; color: white; text-align:center; }
+.bill-form { margin: 16px 20px 0; display: flex; flex-direction: column; gap: 14px; }
+.bill-confirm-box {
+  margin: 16px 20px 0;
+  background: rgba(10,245,165,0.08);
+  border: 1px solid rgba(10,245,165,0.2);
+  border-radius: var(--radius-lg);
+  padding: 18px; display: none;
+}
+.bill-row { display:flex; justify-content:space-between; margin-bottom:8px; }
+.bill-row-label { color: var(--text-muted); font-size: 13px; }
+.bill-row-value { color: white; font-size: 13px; font-weight: 600; }
+
+/* ===== SPLIT BILL SCREEN ===== */
+#screen-split {
+  background: var(--next-bg);
+  padding-bottom: 100px;
+}
+.split-members {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 20px 16px; scrollbar-width: none;
+}
+.split-member {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; flex-shrink: 0;
+  cursor: pointer; transition: var(--transition);
+}
+.split-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  background: linear-gradient(135deg, #2D1B69, #1A0E40);
+  border: 2px solid transparent;
+  transition: var(--transition);
+}
+.split-member.selected .split-avatar {
+  border-color: var(--next-primary);
+  box-shadow: 0 0 16px rgba(10,245,165,0.3);
+}
+.split-member-name { font-size: 11px; color: var(--text-muted); }
+.add-member-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 2px dashed rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--text-muted);
+  cursor: pointer; flex-shrink: 0;
+}
+.split-result {
+  margin: 0 20px;
+  background: var(--next-card);
+  border-radius: var(--radius-lg);
+  padding: 18px; display: none;
+}
+.split-each { display:flex; justify-content:space-between; align-items:center; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+
+/* ===== LIFECYCLE SCREEN ===== */
+#screen-lifecycle {
+  background: linear-gradient(160deg, #050A14, #0A0A1F);
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding: 40px 28px;
+}
+.lifecycle-content { animation: fadeUp 0.8s ease forwards; }
+.birthday-icon { font-size: 64px; margin-bottom: 16px; animation: bounce 1s ease infinite; }
+.lifecycle-title { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:white; margin-bottom:12px; }
+.lifecycle-sub { font-size:15px; color:var(--text-muted); line-height:1.6; margin-bottom:32px; }
+.upgrade-arrow {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin: 24px 0;
+}
+.upgrade-from, .upgrade-to {
+  padding: 12px 20px; border-radius: var(--radius-md);
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 16px;
+}
+.upgrade-from { background: rgba(10,245,165,0.1); color: var(--next-primary); border: 1px solid rgba(10,245,165,0.3); }
+.upgrade-to { background: rgba(255,215,0,0.1); color: var(--pro-primary); border: 1px solid rgba(255,215,0,0.3); }
+.upgrade-arrow-icon { font-size: 28px; animation: bounce 1s ease infinite; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex; align-items: flex-end;
+  z-index: 1000; display: none;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  width: 100%; background: #111827;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 24px 40px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px; margin: 0 auto 20px;
+}
+.modal-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; color:white; margin-bottom:16px; }
+
+/* ===== SUCCESS TOAST ===== */
+.toast {
+  position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--next-primary), var(--next-secondary));
+  color: #000; font-weight: 700; font-size: 14px;
+  padding: 12px 24px; border-radius: 40px;
+  z-index: 2000;
+  opacity: 0; transition: opacity 0.3s ease;
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* PRO MODE OVERRIDES */
+.pro-mode-page { background: var(--pro-bg) !important; }
+.pro-mode-page .tx-item { background: var(--pro-card) !important; }
+.pro-mode-page .qa-icon { background: var(--pro-card) !important; }
+.pro-mode-page .nav-bar { background: var(--pro-bg); }
+
+/* STATUS BAR COLORS */
+.next-bg-bar { background: var(--next-bg); }
+.pro-bg-bar { background: var(--pro-bg); }
+.transparent-bar { background: transparent; }
+
+/* HEADER STYLES */
+.screen-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px 20px;
+}
+.back-arrow {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; border: none; color: white;
+  transition: var(--transition);
+}
+.back-arrow:active { transform: scale(0.9); }
+.screen-header-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 700;
+  color: white; flex: 1;
+}
+.screen-header-action {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px;
+}
+
+@media (max-width: 400px) {
+  .phone-wrap { width: 100vw; height: 100dvh; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+<div class="phone-wrap" id="app">
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== SPLASH ==================== -->
+<div class="screen active" id="screen-splash" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 50%,#0D2044 100%); justify-content:center; align-items:center;">
+  <div class="splash-logo">
+    <div class="splash-icon">🏦</div>
+    <h1 style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:white;">Pubali</h1>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;letter-spacing:2px;">NEXT · PRO</p>
+    <div class="splash-dots">
+      <div class="splash-dot"></div>
+      <div class="splash-dot"></div>
+      <div class="splash-dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LOGIN ==================== -->
+<div class="screen" id="screen-login" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 60%,#0A0A1A 100%);">
+  <div class="auth-header" style="background:linear-gradient(180deg,rgba(10,245,165,0.08) 0%,transparent 100%); padding:60px 28px 32px;">
+    <div class="auth-logo-small">🏦</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;">Welcome back</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:6px;">Sign in to your Pubali account</p>
+  </div>
+  <div class="auth-form" style="padding:0 28px 40px; display:flex; flex-direction:column; gap:16px;">
+    <div>
+      <label>Phone / Email</label>
+      <input type="text" placeholder="+880 1XXX-XXXXXX" id="login-phone">
+    </div>
+    <div>
+      <label>Password</label>
+      <input type="password" placeholder="Enter password" id="login-pass">
+    </div>
+    <div style="text-align:right; margin-top:-6px;">
+      <span style="color:var(--next-primary);font-size:13px;cursor:pointer;">Forgot password?</span>
+    </div>
+    <button class="btn-primary btn-next" onclick="goTo('screen-dashboard')">Sign In</button>
+    <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,0.3);font-size:13px;">
+      <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
+      or continue with
+      <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
+    </div>
+    <button class="social-btn" onclick="goTo('screen-dashboard')">
+      <span style="font-size:18px;">📱</span> Continue with OTP
+    </button>
+    <div style="text-align:center;color:rgba(255,255,255,0.5);font-size:14px;">
+      New user? <span style="color:var(--next-primary);cursor:pointer;font-weight:600;" onclick="goTo('screen-signup')">Create Account</span>
+    </div>
+    <button style="background:none;border:none;color:rgba(255,255,255,0.3);font-size:12px;cursor:pointer;margin-top:8px;" onclick="goTo('screen-lifecycle')">
+      👁 View Lifecycle Demo
+    </button>
+  </div>
+</div>
+
+<!-- ==================== SIGNUP ==================== -->
+<div class="screen" id="screen-signup" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 60%,#0A0A1A 100%);">
+  <div class="auth-header" style="background:linear-gradient(180deg,rgba(10,245,165,0.08) 0%,transparent 100%); padding:60px 28px 32px;">
+    <button class="back-arrow" onclick="goTo('screen-login')" style="margin-bottom:16px;">←</button>
+    <div class="auth-logo-small">🏦</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;">Create Account</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:6px;">Join Pubali Next — for students 18–25</p>
+  </div>
+  <div class="auth-form" style="padding:0 28px 40px; display:flex; flex-direction:column; gap:14px;">
+    <div>
+      <label>Full Name</label>
+      <input type="text" placeholder="Rahel Hossain">
+    </div>
+    <div>
+      <label>Date of Birth</label>
+      <input type="date" style="color-scheme:dark;">
+    </div>
+    <div>
+      <label>Phone Number</label>
+      <input type="tel" placeholder="+880 1XXX-XXXXXX">
+    </div>
+    <div>
+      <label>Student ID (optional)</label>
+      <input type="text" placeholder="University roll / ID">
+    </div>
+    <div>
+      <label>Password</label>
+      <input type="password" placeholder="Create strong password">
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
+      <input type="checkbox" id="terms-check" style="width:auto;margin-top:2px;">
+      <label for="terms-check" style="font-size:12px;line-height:1.5;cursor:pointer;">I agree to Pubali Bank's Terms of Service, Privacy Policy, and consent to digital KYC verification</label>
+    </div>
+    <button class="btn-primary btn-next" onclick="goTo('screen-kyc')">Continue to eKYC →</button>
+    <div style="text-align:center;color:rgba(255,255,255,0.5);font-size:14px;">
+      Already have account? <span style="color:var(--next-primary);cursor:pointer;font-weight:600;" onclick="goTo('screen-login')">Sign In</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== eKYC: NID ==================== -->
+<div class="screen" id="screen-kyc" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 100%);">
+  <div style="padding:50px 28px 0;">
+    <button class="back-arrow" onclick="goTo('screen-signup')" style="margin-bottom:20px;">←</button>
+    <div style="display:flex;gap:8px;margin-bottom:24px;">
+      <div style="flex:1;height:4px;border-radius:2px;background:var(--next-primary);"></div>
+      <div style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);"></div>
+      <div style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);"></div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--next-primary);letter-spacing:2px;margin-bottom:8px;">STEP 1 OF 3 — IDENTITY</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:white;margin-bottom:8px;">Verify Your Identity</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-bottom:24px;">Enter your National ID (NID) details for instant verification</p>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label>National ID Number (NID)</label>
+        <input type="text" placeholder="19XXXXXXXXXX" id="nid-input">
+      </div>
+      <div>
+        <label>Date of Birth (as on NID)</label>
+        <input type="date" style="color-scheme:dark;">
+      </div>
+      <div>
+        <label>Father's Name</label>
+        <input type="text" placeholder="As per NID">
+      </div>
+      <div style="padding:14px;background:rgba(10,245,165,0.06);border:1px solid rgba(10,245,165,0.15);border-radius:12px;">
+        <div style="font-size:12px;color:var(--next-primary);font-weight:600;margin-bottom:4px;">🔒 Secure & Encrypted</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);line-height:1.5;">Your NID is verified against Bangladesh Election Commission's database. We never store raw biometric data.</div>
+      </div>
+      <button class="btn-primary btn-next" onclick="goTo('screen-kyc-selfie')">Verify NID & Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== eKYC: SELFIE ==================== -->
+<div class="screen" id="screen-kyc-selfie" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 100%);">
+  <div style="padding:50px 28px 0;">
+    <button class="back-arrow" onclick="goTo('screen-kyc')" style="margin-bottom:20px;">←</button>
+    <div style="display:flex;gap:8px;margin-bottom:24px;">
+      <div style="flex:1;height:4px;border-radius:2px;background:var(--next-primary);"></div>
+      <div style="flex:1;height:4px;border-radius:2px;background:var(--next-primary);"></div>
+      <div style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);"></div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--next-primary);letter-spacing:2px;margin-bottom:8px;">STEP 2 OF 3 — LIVENESS</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:white;margin-bottom:8px;">Take a Selfie</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-bottom:24px;">Position your face inside the frame for liveness check</p>
+    <div class="kyc-camera-box" style="width:100%;height:260px;background:#0A1628;border:2px dashed rgba(10,245,165,0.4);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;position:relative;overflow:hidden;" onclick="simulateSelfie()">
+      <div class="scan-line" style="position:absolute;width:80%;height:2px;background:linear-gradient(90deg,transparent,var(--next-primary),transparent);animation:scanMove 2s ease infinite;top:20%;"></div>
+      <div style="width:120px;height:140px;border:3px solid rgba(10,245,165,0.5);border-radius:60px 60px 50px 50px;" id="face-outline"></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);" id="selfie-hint">Tap to open camera</div>
+    </div>
+    <div id="selfie-uploading" style="display:none;margin-top:16px;">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(10,245,165,0.08);border:1px solid rgba(10,245,165,0.2);border-radius:12px;">
+        <div style="width:16px;height:16px;border:2px solid var(--next-primary);border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <span style="color:var(--next-primary);font-size:14px;font-weight:600;">Analyzing liveness...</span>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:rgba(255,255,255,0.4);">
+        <span>💡</span> Look straight at camera, no glasses
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:rgba(255,255,255,0.4);">
+        <span>💡</span> Ensure good lighting
+      </div>
+    </div>
+    <button class="btn-primary btn-next" style="margin-top:16px;" onclick="goTo('screen-kyc-success')">Submit Selfie →</button>
+  </div>
+</div>
+
+<!-- ==================== eKYC: SUCCESS ==================== -->
+<div class="screen" id="screen-kyc-success" style="background:linear-gradient(160deg,#050A14 0%,#0A1628 100%);justify-content:center;align-items:center;text-align:center;padding:40px 28px;">
+  <div style="animation:fadeUp 0.6s ease forwards;">
+    <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--next-primary),var(--next-secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;animation:pulse 0.6s ease 3;margin:0 auto 20px;box-shadow:0 0 40px rgba(10,245,165,0.4);">✓</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:24px;">
+      <div style="height:4px;width:60px;border-radius:2px;background:var(--next-primary);"></div>
+      <div style="height:4px;width:60px;border-radius:2px;background:var(--next-primary);"></div>
+      <div style="height:4px;width:60px;border-radius:2px;background:var(--next-primary);"></div>
+    </div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;margin-bottom:12px;">Verification Complete!</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:15px;line-height:1.6;margin-bottom:32px;">Your identity has been verified. Welcome to Pubali Next! Your virtual debit card is ready.</p>
+    <div style="background:rgba(10,245,165,0.06);border:1px solid rgba(10,245,165,0.2);border-radius:16px;padding:20px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">Account Type</span>
+        <span style="color:var(--next-primary);font-weight:700;font-size:13px;">Pubali Next</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">KYC Status</span>
+        <span style="color:var(--next-primary);font-weight:700;font-size:13px;">✓ Verified</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">Virtual Card</span>
+        <span style="color:var(--next-primary);font-weight:700;font-size:13px;">Activated</span>
+      </div>
+    </div>
+    <button class="btn-primary btn-next" onclick="goTo('screen-dashboard')">Go to Dashboard →</button>
+  </div>
+</div>
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="screen" id="screen-dashboard" style="background:var(--next-bg); padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <span id="dash-time">9:41</span>
+    <span style="display:flex;gap:6px;font-size:11px;">📶 5G 🔋</span>
+  </div>
+
+  <!-- Greeting -->
+  <div style="padding:0 20px 16px; display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);">Good morning,</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;" id="dash-name">Rahel 👋</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div style="position:relative;cursor:pointer;" onclick="navTo('screen-dashboard','notifs')">
+        <span style="font-size:24px;">🔔</span>
+        <div style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#FF6B6B;border-radius:50%;border:1.5px solid var(--next-bg);"></div>
+      </div>
+      <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--next-primary),var(--next-secondary));display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;">🙂</div>
+    </div>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle-bar">
+    <button class="mode-tab active-next" id="tab-next" onclick="setMode('next')">🌿 Pubali Next</button>
+    <button class="mode-tab" id="tab-pro" onclick="setMode('pro')">💎 Pubali Pro</button>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="balance-card" id="balance-card">
+    <div class="balance-label">TOTAL BALANCE</div>
+    <div class="balance-amount" id="dash-balance">৳ 24,850</div>
+    <div class="balance-sub" id="dash-balance-sub">+৳ 2,340 this month</div>
+    <div class="balance-actions">
+      <button class="balance-action-btn" onclick="showToast('Add Money initiated!')">
+        <span style="font-size:18px;">➕</span>
+        <span>Add</span>
+      </button>
+      <button class="balance-action-btn" onclick="showToast('Transfer started!')">
+        <span style="font-size:18px;">📤</span>
+        <span>Send</span>
+      </button>
+      <button class="balance-action-btn" onclick="navTo('screen-wallet','')">
+        <span style="font-size:18px;">🌍</span>
+        <span>FX</span>
+      </button>
+      <button class="balance-action-btn" onclick="showToast('QR Code ready!')">
+        <span style="font-size:18px;">📲</span>
+        <span>Pay</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div style="padding:0 20px 20px;">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:white;margin-bottom:14px;">Quick Actions</div>
+    <div class="quick-actions">
+      <div class="qa-item" onclick="navTo('screen-bills','')">
+        <div class="qa-icon">💡</div>
+        <div class="qa-label">Bills</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-savings','')">
+        <div class="qa-icon">🏦</div>
+        <div class="qa-label">Save</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-loans','')">
+        <div class="qa-icon">💸</div>
+        <div class="qa-label">Loans</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-split','')">
+        <div class="qa-icon">🤝</div>
+        <div class="qa-label">Split</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-rewards','')">
+        <div class="qa-icon">🎁</div>
+        <div class="qa-label">Rewards</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-freelancer','')">
+        <div class="qa-icon">💹</div>
+        <div class="qa-label">Earn</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-score','')">
+        <div class="qa-icon">📊</div>
+        <div class="qa-label">Score</div>
+      </div>
+      <div class="qa-item" onclick="navTo('screen-subs','')">
+        <div class="qa-icon">✨</div>
+        <div class="qa-label">Perks</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactions -->
+  <div class="section-row">
+    <div class="section-title" style="margin-bottom:0;">Recent</div>
+    <span class="see-all">See all</span>
+  </div>
+  <div class="tx-list">
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(255,59,48,0.15);">🛒</div><div class="tx-info"><div class="tx-name">Shajgoj</div><div class="tx-date">Today, 2:30 PM</div></div><div class="tx-amount debit">-৳ 450</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(52,199,89,0.15);">💰</div><div class="tx-info"><div class="tx-name">Salary Credit</div><div class="tx-date">Today, 9:00 AM</div></div><div class="tx-amount credit">+৳ 25,000</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(255,165,0,0.15);">🍜</div><div class="tx-info"><div class="tx-name">Star Kabab</div><div class="tx-date">Yesterday, 8:15 PM</div></div><div class="tx-amount debit">-৳ 320</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(10,245,165,0.15);">📱</div><div class="tx-info"><div class="tx-name">Grameenphone</div><div class="tx-date">Dec 5, 11:00 AM</div></div><div class="tx-amount debit">-৳ 199</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(0,122,255,0.15);">🎓</div><div class="tx-info"><div class="tx-name">Coursera</div><div class="tx-date">Dec 4, 3:00 PM</div></div><div class="tx-amount debit">-৳ 1,200</div></div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifs" style="margin-top:24px;">
+    <div class="section-row">
+      <div class="section-title" style="margin-bottom:0;">Notifications</div>
+      <span class="see-all">Mark all read</span>
+    </div>
+    <div class="notif-list">
+      <div class="notif-item">
+        <div class="notif-dot"></div>
+        <div><div class="notif-text">🎯 Your Savings Pot "Laptop Fund" reached <strong style="color:white;">৳ 5,000</strong> — automatically invested in Sanchayapatra!</div><div class="notif-time">2 hours ago</div></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot" style="background:#FFD700;"></div>
+        <div><div class="notif-text">🏆 Pubali Score increased to <strong style="color:white;">672</strong> — Tier 2 unlocked!</div><div class="notif-time">Yesterday</div></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot" style="background:#FF6B6B;"></div>
+        <div><div class="notif-text">⚡ Bill payment of ৳ 1,450 for DESCO Electricity is due in 3 days</div><div class="notif-time">2 days ago</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="nav-bar" style="background:var(--next-bg);position:sticky;bottom:0;">
+    <button class="nav-item active" onclick="navTo('screen-dashboard','')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+      Cards
+    </button>
+    <button class="nav-item" onclick="navTo('screen-insights','')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      Insights
+    </button>
+    <button class="nav-item" onclick="navTo('screen-score','')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      Score
+    </button>
+    <button class="nav-item" onclick="navTo('screen-rewards','')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      Rewards
+    </button>
+  </div>
+</div>
+
+<!-- ==================== CARDS ==================== -->
+<div class="screen" id="screen-cards" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">My Cards</span>
+    <span style="font-size:20px;cursor:pointer;" onclick="showToast('Card added!')">＋</span>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle-bar" style="margin:8px 20px 16px;">
+    <button class="mode-tab active-next" id="card-tab-next" onclick="setCardMode('next')">Next Card</button>
+    <button class="mode-tab" id="card-tab-pro" onclick="setCardMode('pro')">Pro Card</button>
+  </div>
+
+  <!-- NEXT CARD -->
+  <div id="next-card-section">
+    <div class="card-3d next-card-bg" onclick="showToast('Card details hidden for security')">
+      <div class="card-inner">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="card-logo" style="color:white;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;">Pubali <span style="color:var(--next-primary);">Next</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div style="padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(10,245,165,0.15);color:var(--next-primary);">VIRTUAL</div>
+            <div class="tap-badge">📲 TAP TO PAY</div>
+          </div>
+        </div>
+        <div>
+          <div class="card-chip"></div>
+          <div class="card-number">•••• •••• •••• 4827</div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);">CARD HOLDER</div>
+              <div style="color:white;font-size:13px;font-weight:600;">RAHEL HOSSAIN</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);">EXPIRES</div>
+              <div style="color:white;font-size:13px;font-weight:600;">12/28</div>
+            </div>
+            <div style="font-size:22px;opacity:0.8;">⬡⬡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin:0 20px 16px;padding:14px 16px;background:rgba(10,245,165,0.06);border:1px solid rgba(10,245,165,0.15);border-radius:14px;">
+      <div style="font-size:12px;color:var(--next-primary);font-weight:600;margin-bottom:4px;">🔢 Numberless Card</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);line-height:1.5;">Your card number is hidden for security. Tap the card to reveal. Use app-generated virtual numbers for online transactions.</div>
+    </div>
+  </div>
+
+  <!-- PRO CARD -->
+  <div id="pro-card-section" style="display:none;">
+    <div class="card-3d pro-card-bg" onclick="showToast('Pro card details')">
+      <div class="card-inner">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div class="card-logo" style="color:var(--pro-primary);font-family:'Syne',sans-serif;font-size:16px;font-weight:800;">Pubali <span style="color:white;">Pro</span></div>
+          <div style="padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(255,215,0,0.15);color:var(--pro-primary);">CREDIT</div>
+        </div>
+        <div>
+          <div class="card-chip"></div>
+          <div style="font-size:15px;letter-spacing:3px;color:rgba(255,255,255,0.7);">4882 0000 0000 7291</div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);">CARD HOLDER</div>
+              <div style="color:white;font-size:13px;font-weight:600;">RAHEL HOSSAIN</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:rgba(255,255,255,0.4);">EXPIRES</div>
+              <div style="color:white;font-size:13px;font-weight:600;">03/30</div>
+            </div>
+            <div style="font-size:22px;color:#FFD700;">◉◉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Credit Limit -->
+    <div style="margin:0 20px 16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <div><div style="font-size:11px;color:rgba(255,255,255,0.4);">CREDIT LIMIT</div><div style="font-size:18px;font-weight:700;color:white;">৳ 50,000</div></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:rgba(255,255,255,0.4);">AVAILABLE</div><div style="font-size:18px;font-weight:700;color:var(--pro-primary);">৳ 32,450</div></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:rgba(255,255,255,0.4);">USED</div><div style="font-size:18px;font-weight:700;color:#FF6B6B;">৳ 17,550</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:35%;background:linear-gradient(90deg,var(--pro-primary),#FFA500);"></div></div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:6px;">2× salary logic: ৳ 25,000 salary × 2 = ৳ 50,000 limit</div>
+    </div>
+  </div>
+
+  <!-- Card Controls -->
+  <div style="padding:0 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Card Controls</div>
+  <div class="card-controls-grid">
+    <div class="card-ctrl">
+      <div class="card-ctrl-row">
+        <div class="card-ctrl-title">🔒 Card Lock</div>
+        <div class="toggle-switch" id="lock-toggle" onclick="toggleCtrl('lock-toggle','Card locked!','Card unlocked!')"></div>
+      </div>
+      <div class="card-ctrl-label">Freeze your card instantly</div>
+    </div>
+    <div class="card-ctrl">
+      <div class="card-ctrl-row">
+        <div class="card-ctrl-title">📲 Contactless</div>
+        <div class="toggle-switch on" id="contactless-toggle" onclick="toggleCtrl('contactless-toggle','Contactless off','Contactless on')"></div>
+      </div>
+      <div class="card-ctrl-label">NFC tap payments</div>
+    </div>
+    <div class="card-ctrl">
+      <div class="card-ctrl-row">
+        <div class="card-ctrl-title">🌍 Intl Usage</div>
+        <div class="toggle-switch" id="intl-toggle" onclick="toggleCtrl('intl-toggle','International enabled','International disabled')"></div>
+      </div>
+      <div class="card-ctrl-label">Overseas transactions</div>
+    </div>
+    <div class="card-ctrl">
+      <div class="card-ctrl-row">
+        <div class="card-ctrl-title">💱 Multi-FX</div>
+        <div class="toggle-switch on" id="fx-toggle" onclick="toggleCtrl('fx-toggle','Multi-FX disabled','Multi-FX enabled')"></div>
+      </div>
+      <div class="card-ctrl-label">USD/GBP/EUR support</div>
+    </div>
+  </div>
+  <div style="margin:16px 20px 0;background:var(--next-card);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:14px;font-weight:600;color:white;">💳 Daily Spend Limit</div>
+      <div style="font-size:14px;font-weight:700;color:var(--next-primary);" id="limit-display">৳ 5,000</div>
+    </div>
+    <input type="range" class="limit-slider" min="1000" max="50000" step="1000" value="5000" oninput="updateLimit(this.value)" style="width:100%;margin-bottom:6px;">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.3);">
+      <span>৳ 1,000</span><span>৳ 50,000</span>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item active" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item" onclick="navTo('screen-wallet','')">🌍<br><span>Wallet</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== WALLET ==================== -->
+<div class="screen" id="screen-wallet" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Multi-Currency Wallet</span>
+    <span style="font-size:20px;">🌍</span>
+  </div>
+  <div style="padding:0 20px 16px;font-size:13px;color:rgba(255,255,255,0.4);">Tap a currency to set as active</div>
+  <div class="currency-cards">
+    <div class="currency-card bdt active-curr" onclick="setCurrency(this,'BDT')">
+      <div class="curr-flag">🇧🇩</div>
+      <div class="curr-code">BDT</div>
+      <div class="curr-amount">৳ 24,850</div>
+      <div class="curr-rate">Primary</div>
+    </div>
+    <div class="currency-card usd" onclick="setCurrency(this,'USD')">
+      <div class="curr-flag">🇺🇸</div>
+      <div class="curr-code">USD</div>
+      <div class="curr-amount">$ 142.30</div>
+      <div class="curr-rate">1 USD = 110 BDT</div>
+    </div>
+    <div class="currency-card gbp" onclick="setCurrency(this,'GBP')">
+      <div class="curr-flag">🇬🇧</div>
+      <div class="curr-code">GBP</div>
+      <div class="curr-amount">£ 85.20</div>
+      <div class="curr-rate">1 GBP = 138 BDT</div>
+    </div>
+    <div class="currency-card eur" onclick="setCurrency(this,'EUR')">
+      <div class="curr-flag">🇪🇺</div>
+      <div class="curr-code">EUR</div>
+      <div class="curr-amount">€ 102.60</div>
+      <div class="curr-rate">1 EUR = 119 BDT</div>
+    </div>
+  </div>
+
+  <!-- Exchange Box -->
+  <div style="padding:0 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Currency Exchange</div>
+  <div class="exchange-box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="flex:1;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;">FROM</div>
+        <input type="number" placeholder="0" id="ex-from-val" style="font-size:20px;font-weight:700;padding:8px 12px;" oninput="calcExchange()">
+        <div style="margin-top:6px;">
+          <select id="ex-from-curr" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:6px 10px;font-size:13px;outline:none;" onchange="calcExchange()">
+            <option value="BDT">🇧🇩 BDT</option>
+            <option value="USD">🇺🇸 USD</option>
+            <option value="GBP">🇬🇧 GBP</option>
+            <option value="EUR">🇪🇺 EUR</option>
+          </select>
+        </div>
+      </div>
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--next-primary),var(--next-secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;font-weight:bold;cursor:pointer;flex-shrink:0;" onclick="swapCurrencies()">⇄</div>
+      <div style="flex:1;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;">TO</div>
+        <div style="font-size:20px;font-weight:700;color:var(--next-primary);padding:8px 12px;background:rgba(10,245,165,0.06);border-radius:10px;min-height:46px;" id="ex-to-val">0.00</div>
+        <div style="margin-top:6px;">
+          <select id="ex-to-curr" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:6px 10px;font-size:13px;outline:none;" onchange="calcExchange()">
+            <option value="USD">🇺🇸 USD</option>
+            <option value="BDT">🇧🇩 BDT</option>
+            <option value="GBP">🇬🇧 GBP</option>
+            <option value="EUR">🇪🇺 EUR</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:10px;">
+      <span style="font-size:12px;color:rgba(255,255,255,0.4);">Mid-market rate</span>
+      <span style="font-size:12px;font-weight:600;color:white;" id="ex-rate-display">1 BDT = 0.0091 USD</span>
+    </div>
+    <button class="btn-primary btn-next" onclick="showToast('Exchange completed! ৳ saved on fees.')">Exchange Now →</button>
+  </div>
+
+  <!-- Rate Chart Visual -->
+  <div style="margin:16px 20px 0;background:var(--next-card);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:18px;">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:white;margin-bottom:12px;">BDT/USD — 7 Day Trend</div>
+    <svg viewBox="0 0 320 80" style="width:100%;height:80px;">
+      <defs>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0AF5A5" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#0AF5A5" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <polyline points="0,60 45,50 90,55 135,40 180,45 225,35 270,30 315,25" fill="none" stroke="var(--next-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="0,60 45,50 90,55 135,40 180,45 225,35 270,30 315,25 315,80 0,80" fill="url(#lineGrad)"/>
+      <circle cx="315" cy="25" r="4" fill="var(--next-primary)"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px;">
+      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+  </div>
+
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item active">🌍<br><span>Wallet</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== SAVINGS ==================== -->
+<div class="screen" id="screen-savings" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Smart Savings</span>
+    <span style="font-size:20px;cursor:pointer;" onclick="showToast('New pot created!')">＋</span>
+  </div>
+
+  <!-- Round-Up Engine -->
+  <div style="padding:0 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">⚡ Round-Up Engine</div>
+  <div class="roundup-box">
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);">Every purchase rounds up to nearest ৳50 — difference auto-saved</div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;">
+      <div style="flex:1;padding:8px 12px;background:rgba(255,255,255,0.05);border-radius:10px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">You paid</div>
+        <div style="font-size:14px;font-weight:700;color:white;">৳ 387</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">Star Kabab</div>
+      </div>
+      <div style="color:var(--next-primary);font-size:18px;">→</div>
+      <div style="flex:1;padding:8px 12px;background:rgba(255,255,255,0.05);border-radius:10px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">Rounded to</div>
+        <div style="font-size:14px;font-weight:700;color:white;">৳ 400</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">ₓ nearest 50</div>
+      </div>
+      <div style="color:var(--next-primary);font-size:18px;">→</div>
+      <div style="flex:0;padding:8px 14px;background:rgba(10,245,165,0.15);border-radius:10px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.5);">Saved</div>
+        <div style="font-size:14px;font-weight:700;color:var(--next-primary);">+৳ 13</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">auto</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;">
+      <span style="font-size:13px;color:rgba(255,255,255,0.5);">Total saved via round-ups</span>
+      <span style="font-size:15px;font-weight:700;color:var(--next-primary);">৳ 1,245</span>
+    </div>
+  </div>
+
+  <!-- Savings Pots -->
+  <div style="padding:20px 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Savings Pots</div>
+  <div class="pot-cards">
+    <!-- Travel Fund -->
+    <div class="pot-card" onclick="showPotModal('travel')">
+      <div class="pot-header">
+        <div>
+          <div style="font-size:28px;margin-bottom:6px;">🏖️</div>
+          <div class="pot-name">Travel Fund</div>
+          <div class="pot-target">Cox's Bazar 🌊</div>
+        </div>
+        <div>
+          <div class="pot-amount">৳ 8,500</div>
+          <div class="pot-pct">68% of ৳ 12,500</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:68%;"></div></div>
+      <div class="pot-history">
+        <div class="pot-hist-item"><span>+৳ 500 • Round-up</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Today</span></div>
+        <div class="pot-hist-item"><span>+৳ 1,000 • Manual</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Dec 5</span></div>
+        <div class="pot-hist-item"><span>+৳ 250 • Round-up</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Dec 4</span></div>
+      </div>
+    </div>
+    <!-- Laptop Fund -->
+    <div class="pot-card" onclick="showPotModal('laptop')">
+      <div class="pot-header">
+        <div>
+          <div style="font-size:28px;margin-bottom:6px;">💻</div>
+          <div class="pot-name">Laptop Fund</div>
+          <div class="pot-target">MacBook Air M3</div>
+        </div>
+        <div>
+          <div class="pot-amount">৳ 5,000</div>
+          <div class="pot-pct" style="color:var(--next-primary);font-weight:700;">AUTO-INVESTED ✓</div>
+        </div>
+      </div>
+      <div style="padding:8px 12px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);border-radius:10px;margin-bottom:10px;">
+        <div style="font-size:12px;color:#FFD700;font-weight:600;">🎯 Pot reached ৳ 5,000 — Invested in Sanchayapatra!</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%;background:linear-gradient(90deg,#FFD700,#FFA500);"></div></div>
+      <div class="pot-history">
+        <div class="pot-hist-item"><span>📈 Sanchayapatra</span><span style="color:#FFD700;">৳ 5,000</span></div>
+        <div class="pot-hist-item"><span>+৳ 2,000 • Manual</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Dec 3</span></div>
+      </div>
+    </div>
+    <!-- Emergency Fund -->
+    <div class="pot-card" onclick="showPotModal('emergency')">
+      <div class="pot-header">
+        <div>
+          <div style="font-size:28px;margin-bottom:6px;">🆘</div>
+          <div class="pot-name">Emergency Fund</div>
+          <div class="pot-target">3 months expenses</div>
+        </div>
+        <div>
+          <div class="pot-amount">৳ 15,000</div>
+          <div class="pot-pct">50% of ৳ 30,000</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:50%;background:linear-gradient(90deg,#FF6B35,#FF4500);"></div></div>
+      <div class="pot-history">
+        <div class="pot-hist-item"><span>+৳ 2,500 • Salary cut</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Dec 1</span></div>
+        <div class="pot-hist-item"><span>+৳ 1,000 • Manual</span><span style="color:rgba(255,255,255,0.3);font-size:11px;">Nov 28</span></div>
+      </div>
+    </div>
+    <!-- Custom Pot -->
+    <div class="pot-card" onclick="showPotModal('custom')" style="border-style:dashed;background:transparent;">
+      <div style="display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(10,245,165,0.1);border:2px dashed rgba(10,245,165,0.3);display:flex;align-items:center;justify-content:center;font-size:22px;">＋</div>
+        <div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.6);">Create Custom Pot</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.3);">Set your own goal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto Investment -->
+  <div style="padding:20px 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">📈 Auto Investment</div>
+  <div class="auto-invest-box">
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);">When any pot reaches ৳ 5,000, funds are auto-converted to Sanchayapatra savings bonds</div>
+    <div class="invest-event">
+      <div class="event-icon">🏦</div>
+      <div>
+        <div style="font-size:13px;color:white;font-weight:600;">Laptop Fund → Sanchayapatra</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:2px;">৳ 5,000 invested • 7.5% annual return • Dec 6, 2024</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;padding:12px;background:rgba(255,255,255,0.04);border-radius:10px;">
+      <div><div style="font-size:11px;color:rgba(255,255,255,0.4);">Total Invested</div><div style="font-size:16px;font-weight:700;color:#FFD700;">৳ 5,000</div></div>
+      <div><div style="font-size:11px;color:rgba(255,255,255,0.4);">Est. Return/yr</div><div style="font-size:16px;font-weight:700;color:var(--next-primary);">৳ 375</div></div>
+      <div><div style="font-size:11px;color:rgba(255,255,255,0.4);">Rate</div><div style="font-size:16px;font-weight:700;color:white;">7.5%</div></div>
+    </div>
+  </div>
+
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item" onclick="navTo('screen-wallet','')">🌍<br><span>Wallet</span></button>
+    <button class="nav-item active">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-loans','')">💸<br><span>Loans</span></button>
+  </div>
+</div>
+
+<!-- ==================== LOANS ==================== -->
+<div class="screen" id="screen-loans" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Loans</span>
+    <span style="font-size:20px;">📋</span>
+  </div>
+
+  <!-- Trip Loan -->
+  <div style="padding:0 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">✈️ Trip Loan</div>
+  <div class="loan-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:white;">Instant Trip Loan</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px;">Book now, pay in EMI • No collateral</div>
+      </div>
+      <span style="font-size:32px;">✈️</span>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:8px;">Loan Amount</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <button class="amount-btn" onclick="changeLoanAmt(-1000)">−</button>
+      <div style="flex:1;text-align:center;font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;" id="loan-amount">৳ 10,000</div>
+      <button class="amount-btn" onclick="changeLoanAmt(1000)">＋</button>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:8px;">Select EMI Plan</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+      <div class="emi-option selected" onclick="selectEMI(this,'3')">
+        <div class="emi-months">3 mo</div>
+        <div class="emi-amount" id="emi-3">৳ 3,480/mo</div>
+      </div>
+      <div class="emi-option" onclick="selectEMI(this,'4')">
+        <div class="emi-months">4 mo</div>
+        <div class="emi-amount" id="emi-4">৳ 2,640/mo</div>
+      </div>
+      <div class="emi-option" onclick="selectEMI(this,'6')">
+        <div class="emi-months">6 mo</div>
+        <div class="emi-amount" id="emi-6">৳ 1,800/mo</div>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:12px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Interest Rate</span><span style="font-size:12px;font-weight:600;color:white;">9.5% p.a.</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Processing Fee</span><span style="font-size:12px;font-weight:600;color:white;">1% (waived for Next users)</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Disbursal</span><span style="font-size:12px;font-weight:600;color:var(--next-primary);">Instant (< 5 min)</span></div>
+    </div>
+    <button class="btn-primary btn-next" onclick="applyLoan('Trip')">Apply Now →</button>
+  </div>
+
+  <!-- Swapnopuron Loan -->
+  <div style="padding:8px 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">🎓 Swapnopuron Loan</div>
+  <div class="loan-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:white;">Skill & Dream Loan</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px;">Invest in yourself • Low interest</div>
+      </div>
+      <span style="font-size:32px;">🎓</span>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:10px;">What's it for?</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;">
+      <div class="purpose-btn selected" onclick="selectPurpose(this)"><span>💻</span>Laptop / Device</div>
+      <div class="purpose-btn" onclick="selectPurpose(this)"><span>📚</span>Online Course</div>
+      <div class="purpose-btn" onclick="selectPurpose(this)"><span>📜</span>Certification</div>
+      <div class="purpose-btn" onclick="selectPurpose(this)"><span>🚀</span>Startup Idea</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <button class="amount-btn" onclick="changeSkillAmt(-2000)">−</button>
+      <div style="flex:1;text-align:center;font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:white;" id="skill-loan-amount">৳ 15,000</div>
+      <button class="amount-btn" onclick="changeSkillAmt(2000)">＋</button>
+    </div>
+    <div style="background:rgba(10,245,165,0.05);border:1px solid rgba(10,245,165,0.15);border-radius:10px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--next-primary);font-weight:600;margin-bottom:4px;">🌟 Special Rate for Students</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Interest</span><span style="font-size:12px;font-weight:600;color:white;">7% p.a. (subsidized)</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Grace Period</span><span style="font-size:12px;font-weight:600;color:var(--next-primary);">3 months</span></div>
+    </div>
+    <button class="btn-primary btn-next" onclick="applyLoan('Swapnopuron')">Apply for Loan →</button>
+  </div>
+
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item active">💸<br><span>Loans</span></button>
+    <button class="nav-item" onclick="navTo('screen-wallet','')">🌍<br><span>Wallet</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== FREELANCER ==================== -->
+<div class="screen" id="screen-freelancer" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Freelancer Hub</span>
+    <span style="font-size:20px;">💹</span>
+  </div>
+
+  <div class="freelancer-hero">
+    <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:4px;">Total USD Earnings (2024)</div>
+    <div class="usd-total">$<span>2,840</span></div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px;">= ৳ 3,12,400 at current rate</div>
+    <div style="display:flex;gap:16px;margin-top:16px;">
+      <div style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border-radius:10px;text-align:center;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">This Month</div>
+        <div style="font-size:16px;font-weight:700;color:var(--next-primary);">$485</div>
+      </div>
+      <div style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border-radius:10px;text-align:center;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">Last Month</div>
+        <div style="font-size:16px;font-weight:700;color:white;">$390</div>
+      </div>
+      <div style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border-radius:10px;text-align:center;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">YTD Growth</div>
+        <div style="font-size:16px;font-weight:700;color:#FF6B35;">+24%</div>
+      </div>
+    </div>
+    <div class="income-cert" onclick="showToast('Income Certificate downloaded!')">
+      <span style="font-size:20px;">📜</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:white;">Income Certificate</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">For visa applications & bank loans</div>
+      </div>
+      <span style="font-size:18px;color:var(--next-primary);">↓</span>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div style="padding:16px 20px 8px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Monthly USD Trend</div>
+  <div style="margin:0 20px;background:var(--next-card);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:16px;">
+    <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 4px;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$180</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:45%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$220</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:55%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$310</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:77%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$280</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:70%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$390</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:97%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$340</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--next-primary),rgba(10,245,165,0.3));height:85%;"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.4);">$485</span>
+        <div style="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#FF6B35,rgba(255,107,53,0.3));height:100%;"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Jun</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Jul</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Aug</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Sep</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Oct</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Nov</div>
+      <div style="flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.3);">Dec</div>
+    </div>
+  </div>
+
+  <!-- Conversion -->
+  <div style="margin:16px 20px 0;background:rgba(10,245,165,0.06);border:1px solid rgba(10,245,165,0.15);border-radius:16px;padding:16px;">
+    <div style="font-size:14px;font-weight:600;color:white;margin-bottom:12px;">💱 Convert USD → BDT</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+      <input type="number" placeholder="100" id="usd-convert-val" style="flex:1;padding:10px 14px;" oninput="calcUsdConvert()">
+      <div style="color:var(--next-primary);font-size:13px;font-weight:600;">→</div>
+      <div style="flex:1;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;font-size:14px;font-weight:700;color:var(--next-primary);" id="bdt-convert-val">৳ 11,000</div>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:12px;">Rate: $1 = ৳ 110 • No transfer fee for Pubali Next</div>
+    <button class="btn-primary btn-next" onclick="showToast('৳ 11,000 credited to BDT wallet!')">Convert & Credit →</button>
+  </div>
+
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item active">💹<br><span>Freelance</span></button>
+    <button class="nav-item" onclick="navTo('screen-wallet','')">🌍<br><span>Wallet</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== SUBSCRIPTIONS ==================== -->
+<div class="screen" id="screen-subs" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Subscription Benefits</span>
+    <span style="font-size:20px;">✨</span>
+  </div>
+  <div style="margin:0 20px 16px;padding:16px;background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(10,245,165,0.1));border:1px solid rgba(139,92,246,0.2);border-radius:16px;">
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:4px;">Total Cashback Earned</div>
+    <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#8B5CF6;">৳ 2,450</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.4);">This month: ৳ 340 cashback</div>
+  </div>
+  <div class="sub-cards">
+    <div class="sub-card" onclick="showToast('Netflix: ৳ 120 cashback applied!')">
+      <div class="sub-logo sub-netflix">N</div>
+      <div class="sub-info">
+        <div class="sub-name">Netflix Premium</div>
+        <div class="sub-price">৳ 1,200/month</div>
+        <div class="sub-cashback">10% cashback = ৳ 120 ✓</div>
+      </div>
+      <div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,0.3);">AUTO-PAY</div><div style="font-size:12px;color:var(--next-primary);font-weight:600;">Active</div></div>
+    </div>
+    <div class="sub-card" onclick="showToast('ChatGPT Plus: ৳ 200 cashback applied!')">
+      <div class="sub-logo sub-chatgpt">GPT</div>
+      <div class="sub-info">
+        <div class="sub-name">ChatGPT Plus</div>
+        <div class="sub-price">$20/month (৳ 2,200)</div>
+        <div class="sub-cashback">5% cashback = ৳ 110 ✓</div>
+      </div>
+      <div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,0.3);">USD WALLET</div><div style="font-size:12px;color:var(--next-primary);font-weight:600;">Active</div></div>
+    </div>
+    <div class="sub-card" onclick="showToast('Canva Pro: ৳ 80 cashback applied!')">
+      <div class="sub-logo sub-canva">Ca</div>
+      <div class="sub-info">
+        <div class="sub-name">Canva Pro</div>
+        <div class="sub-price">৳ 800/month</div>
+        <div class="sub-cashback">10% cashback = ৳ 80 ✓</div>
+      </div>
+      <div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,0.3);">AUTO-PAY</div><div style="font-size:12px;color:var(--next-primary);font-weight:600;">Active</div></div>
+    </div>
+    <div class="sub-card" onclick="showToast('Coursera Plus: ৳ 300 cashback applied!')">
+      <div class="sub-logo sub-coursera">Co</div>
+      <div class="sub-info">
+        <div class="sub-name">Coursera Plus</div>
+        <div class="sub-price">$59/month (৳ 6,490)</div>
+        <div class="sub-cashback">5% cashback = ৳ 325 ✓</div>
+      </div>
+      <div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,0.3);">ACTIVE</div><div style="font-size:12px;color:var(--next-primary);font-weight:600;">Active</div></div>
+    </div>
+    <div class="sub-card" style="border-style:dashed;background:transparent;cursor:pointer;" onclick="showToast('Add new subscription!')">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.06);border:2px dashed rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;">＋</div>
+      <div class="sub-info"><div class="sub-name" style="color:rgba(255,255,255,0.4);">Add Subscription</div><div class="sub-price">Track & earn cashback</div></div>
+    </div>
+  </div>
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item active">✨<br><span>Perks</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== INSIGHTS (PRO) ==================== -->
+<div class="screen" id="screen-insights" style="background:var(--pro-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--pro-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Spending Insights</span>
+    <span style="font-size:20px;">📊</span>
+  </div>
+
+  <!-- Month selector -->
+  <div style="display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none;">
+    <div style="flex-shrink:0;padding:6px 14px;background:linear-gradient(135deg,var(--pro-primary),#FFA500);color:#000;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;">Dec 2024</div>
+    <div style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;">Nov</div>
+    <div style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;">Oct</div>
+    <div style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;">Sep</div>
+  </div>
+
+  <!-- Monthly spend -->
+  <div style="margin:0 20px 16px;padding:16px;background:var(--pro-card);border:1px solid rgba(255,215,0,0.1);border-radius:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-size:12px;color:rgba(255,255,255,0.4);">MONTHLY SPEND</div><div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;">৳ 42,350</div></div>
+      <div style="text-align:right;"><div style="font-size:12px;color:rgba(255,255,255,0.4);">BUDGET</div><div style="font-size:20px;font-weight:700;color:var(--pro-primary);">৳ 50,000</div></div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="progress-bar"><div class="progress-fill" style="width:84.7%;background:linear-gradient(90deg,var(--pro-primary),#FF6B6B);"></div></div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">৳ 7,650 remaining this month</div>
+    </div>
+  </div>
+
+  <!-- Budget Alert -->
+  <div class="budget-alert">
+    <span style="font-size:20px;">⚠️</span>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#FF6B6B;">Budget Alert</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px;">You've spent 84.7% of your monthly budget. Dining is 15% over limit.</div>
+    </div>
+  </div>
+
+  <!-- Pie Chart -->
+  <div style="padding:8px 20px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Category Breakdown</div>
+  <div style="display:flex;justify-content:center;margin:0 20px 16px;">
+    <svg viewBox="0 0 200 200" width="200" height="200">
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#2D2D4A" stroke-width="30"/>
+      <!-- Dining 30% -->
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#FF6B6B" stroke-width="30" stroke-dasharray="113 264" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+      <!-- Transport 20% -->
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#4A9FFF" stroke-width="30" stroke-dasharray="75 302" stroke-dashoffset="-113" transform="rotate(-90 100 100)"/>
+      <!-- Shopping 25% -->
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#FFD700" stroke-width="30" stroke-dasharray="94 283" stroke-dashoffset="-188" transform="rotate(-90 100 100)"/>
+      <!-- Entertainment 15% -->
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#8B5CF6" stroke-width="30" stroke-dasharray="56 321" stroke-dashoffset="-282" transform="rotate(-90 100 100)"/>
+      <!-- Other 10% -->
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#0AF5A5" stroke-width="30" stroke-dasharray="38 339" stroke-dashoffset="-338" transform="rotate(-90 100 100)"/>
+      <text x="100" y="96" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="Syne,sans-serif">৳ 42,350</text>
+      <text x="100" y="114" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="10">Total Spend</text>
+    </svg>
+  </div>
+  <div class="insights-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#FF6B6B;"></div><div class="legend-label">🍜 Dining</div><div class="legend-pct">30%</div><div class="legend-amount" style="color:#FF6B6B;">৳ 12,705</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#FFD700;"></div><div class="legend-label">🛍️ Shopping</div><div class="legend-pct">25%</div><div class="legend-amount" style="color:#FFD700;">৳ 10,588</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4A9FFF;"></div><div class="legend-label">🚗 Transport</div><div class="legend-pct">20%</div><div class="legend-amount" style="color:#4A9FFF;">৳ 8,470</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8B5CF6;"></div><div class="legend-label">🎬 Entertainment</div><div class="legend-pct">15%</div><div class="legend-amount" style="color:#8B5CF6;">৳ 6,353</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0AF5A5;"></div><div class="legend-label">📦 Other</div><div class="legend-pct">10%</div><div class="legend-amount" style="color:#0AF5A5;">৳ 4,235</div></div>
+  </div>
+
+  <!-- Projection -->
+  <div style="padding:8px 20px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Projection</div>
+  <div class="projection-box">
+    <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:12px;">At current pace, end-of-month forecast:</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+      <span style="font-size:13px;color:rgba(255,255,255,0.5);">Projected Spend</span>
+      <span style="font-size:14px;font-weight:700;color:#FF6B6B;">৳ 54,200 ⚠️</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+      <span style="font-size:13px;color:rgba(255,255,255,0.5);">Over Budget By</span>
+      <span style="font-size:14px;font-weight:700;color:#FF6B6B;">৳ 4,200</span>
+    </div>
+    <div style="padding:12px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.15);border-radius:10px;">
+      <div style="font-size:12px;color:#FFD700;font-weight:600;margin-bottom:4px;">💡 AI Suggestion</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);">Reduce dining spend by ৳ 1,000 and skip 2 Uber rides this week to stay within budget.</div>
+    </div>
+  </div>
+
+  <div class="nav-bar" style="background:var(--pro-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item active" style="color:var(--pro-primary);">📊<br><span>Insights</span></button>
+    <button class="nav-item" onclick="navTo('screen-score','')">🏆<br><span>Score</span></button>
+    <button class="nav-item" onclick="navTo('screen-rewards','')">🎁<br><span>Rewards</span></button>
+  </div>
+</div>
+
+<!-- ==================== PUBALI SCORE ==================== -->
+<div class="screen" id="screen-score" style="background:linear-gradient(160deg,#050A14,#0A0A1F);padding-bottom:100px;">
+  <div class="status-bar" style="background:transparent;">
+    <button class="back-arrow" onclick="goBack()" style="background:rgba(255,255,255,0.08);border:none;color:white;font-size:16px;border-radius:12px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:white;">Pubali Score</span>
+    <span style="font-size:20px;">🏆</span>
+  </div>
+
+  <!-- Score Meter -->
+  <div style="display:flex;justify-content:center;padding:20px 20px 10px;">
+    <svg width="280" height="180" viewBox="0 0 280 180" style="overflow:visible;">
+      <defs>
+        <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FF6B6B"/>
+          <stop offset="50%" stop-color="#FFD700"/>
+          <stop offset="100%" stop-color="#0AF5A5"/>
+        </linearGradient>
+      </defs>
+      <path d="M 40,150 A 100,100 0 1 1 240,150" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 40,150 A 100,100 0 1 1 240,150" fill="none" stroke="url(#scoreGrad)" stroke-width="18" stroke-linecap="round"
+            stroke-dasharray="314" stroke-dashoffset="94" id="score-arc"/>
+      <text x="140" y="130" text-anchor="middle" fill="white" font-size="48" font-weight="800" font-family="Syne,sans-serif" id="score-display">672</text>
+      <text x="140" y="155" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="13">Good Standing</text>
+      <text x="40" y="175" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="11">300</text>
+      <text x="240" y="175" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="11">850</text>
+    </svg>
+  </div>
+
+  <!-- Score Details -->
+  <div style="display:flex;gap:10px;margin:0 20px 20px;">
+    <div style="flex:1;padding:12px;background:rgba(10,245,165,0.08);border:1px solid rgba(10,245,165,0.2);border-radius:14px;text-align:center;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);">CHANGE</div>
+      <div style="font-size:18px;font-weight:700;color:var(--next-primary);">+18</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);">this month</div>
+    </div>
+    <div style="flex:1;padding:12px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);border-radius:14px;text-align:center;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);">NEXT TIER</div>
+      <div style="font-size:18px;font-weight:700;color:#FFD700;">700+</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);">28 pts away</div>
+    </div>
+    <div style="flex:1;padding:12px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:14px;text-align:center;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);">PERCENTILE</div>
+      <div style="font-size:18px;font-weight:700;color:#8B5CF6;">Top 35%</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);">all users</div>
+    </div>
+  </div>
+
+  <!-- Tiers -->
+  <div style="padding:0 20px 12px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Score Tiers & Benefits</div>
+  <div class="score-tiers">
+    <div class="tier-card unlocked" onclick="showToast('Tier unlocked: Cashback activated!')">
+      <div class="tier-badge" style="background:rgba(10,245,165,0.15);border:1px solid rgba(10,245,165,0.3);">🥉</div>
+      <div class="tier-info">
+        <div class="tier-name">Tier 1 — Starter</div>
+        <div class="tier-benefit">Cashback 1% • Basic Loans • Digital Card</div>
+      </div>
+      <div style="text-align:right;"><div class="tier-score" style="color:var(--next-primary);">550+</div><div style="font-size:10px;color:var(--next-primary);">✓ Unlocked</div></div>
+    </div>
+    <div class="tier-card unlocked" onclick="showToast('Tier 2 benefits active!')">
+      <div class="tier-badge" style="background:rgba(74,159,255,0.15);border:1px solid rgba(74,159,255,0.3);">🥈</div>
+      <div class="tier-info">
+        <div class="tier-name">Tier 2 — Rising</div>
+        <div class="tier-benefit">Cashback 2% • Trip Loan • FX Wallet</div>
+      </div>
+      <div style="text-align:right;"><div class="tier-score" style="color:#4A9FFF;">650+</div><div style="font-size:10px;color:#4A9FFF;">✓ Active</div></div>
+    </div>
+    <div class="tier-card" onclick="increaseScore()" style="cursor:pointer;">
+      <div class="tier-badge" style="background:rgba(255,215,0,0.1);border:1px dashed rgba(255,215,0,0.3);">🥇</div>
+      <div class="tier-info">
+        <div class="tier-name">Tier 3 — Gold</div>
+        <div class="tier-benefit">Cashback 3% • Skill Loan • Credit Card</div>
+      </div>
+      <div style="text-align:right;"><div class="tier-score" style="color:#FFD700;">700+</div><div style="font-size:10px;color:rgba(255,255,255,0.3);">⚡ Tap to boost</div></div>
+    </div>
+    <div class="tier-card" onclick="showToast('Keep growing your score!')">
+      <div class="tier-badge" style="background:rgba(139,92,246,0.1);border:1px dashed rgba(139,92,246,0.3);">💎</div>
+      <div class="tier-info">
+        <div class="tier-name">Tier 4 — Diamond</div>
+        <div class="tier-benefit">Cashback 5% • Pro upgrade • Sanchayapatra</div>
+      </div>
+      <div style="text-align:right;"><div class="tier-score" style="color:#8B5CF6;">750+</div><div style="font-size:10px;color:rgba(255,255,255,0.3);">🔒 Locked</div></div>
+    </div>
+  </div>
+
+  <!-- Score Factors -->
+  <div style="margin:16px 20px 0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:16px;">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:white;margin-bottom:12px;">Score Factors</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;color:rgba(255,255,255,0.5);">Payment History</span><span style="font-size:12px;font-weight:600;color:var(--next-primary);">Excellent</span></div><div class="progress-bar"><div class="progress-fill" style="width:92%;"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;color:rgba(255,255,255,0.5);">Account Activity</span><span style="font-size:12px;font-weight:600;color:#FFD700;">Good</span></div><div class="progress-bar"><div class="progress-fill" style="width:75%;background:linear-gradient(90deg,#FFD700,#FFA500);"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;color:rgba(255,255,255,0.5);">Savings Behavior</span><span style="font-size:12px;font-weight:600;color:#4A9FFF;">Average</span></div><div class="progress-bar"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#4A9FFF,#0072FF);"></div></div></div>
+    </div>
+  </div>
+
+  <div class="nav-bar" style="background:linear-gradient(to top,#0A0A1F,transparent);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item" onclick="navTo('screen-insights','')">📊<br><span>Insights</span></button>
+    <button class="nav-item active" style="color:var(--next-primary);">🏆<br><span>Score</span></button>
+    <button class="nav-item" onclick="navTo('screen-rewards','')">🎁<br><span>Rewards</span></button>
+  </div>
+</div>
+
+<!-- ==================== REWARDS ==================== -->
+<div class="screen" id="screen-rewards" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Nibbles Rewards</span>
+    <span style="font-size:20px;">🎮</span>
+  </div>
+  <div class="points-hero">
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:4px;">YOUR NIBBLES POINTS</div>
+    <div class="points-number" id="reward-points">4,820</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px;">= ৳ 482 cashback value</div>
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <button style="flex:1;padding:10px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);border:none;border-radius:10px;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showToast('Points redeemed for cashback!')">Redeem →</button>
+      <button style="flex:1;padding:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showToast('Points transferred!')">Transfer</button>
+    </div>
+  </div>
+
+  <!-- Streak -->
+  <div style="margin:0 20px 16px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,107,53,0.1),rgba(255,165,0,0.1));border:1px solid rgba(255,107,53,0.2);border-radius:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:white;">🔥 Daily Streak</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px;">Keep it going for 2× multiplier!</div>
+      </div>
+      <div style="text-align:right;"><div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#FF6B35;">7</div><div style="font-size:11px;color:rgba(255,255,255,0.4);">days</div></div>
+    </div>
+    <div style="display:flex;gap:4px;margin-top:12px;">
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(135deg,#FF6B35,#FFA500);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.1);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.1);"></div>
+      <div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,0.1);"></div>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:6px;">3 more days → 2× multiplier unlocks!</div>
+  </div>
+
+  <!-- Tasks -->
+  <div style="padding:0 20px 12px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;">Daily Nibbles Tasks</div>
+  <div class="nibbles-tasks">
+    <div class="task-item done" onclick="earnPoints(50)">
+      <div class="task-icon-wrap" style="background:rgba(10,245,165,0.15);">💡</div>
+      <div class="task-info">
+        <div class="task-name">Pay a bill</div>
+        <div class="task-pts">+50 pts • Completed ✓</div>
+      </div>
+      <div class="task-streak"><div class="streak-badge">Day 3</div></div>
+    </div>
+    <div class="task-item" onclick="earnPoints(100)">
+      <div class="task-icon-wrap" style="background:rgba(255,107,107,0.15);">🍜</div>
+      <div class="task-info">
+        <div class="task-name">Dining streak (3 days)</div>
+        <div class="task-pts">+100 pts • 2 of 3 done</div>
+      </div>
+      <div class="task-streak"><div class="streak-badge">2/3</div><div class="streak-mult">🔥 1.5×</div></div>
+    </div>
+    <div class="task-item" onclick="earnPoints(200)">
+      <div class="task-icon-wrap" style="background:rgba(139,92,246,0.15);">👥</div>
+      <div class="task-info">
+        <div class="task-name">Refer a friend</div>
+        <div class="task-pts">+200 pts per referral</div>
+      </div>
+      <div class="task-streak"><div style="font-size:20px;color:var(--text-muted);">→</div></div>
+    </div>
+    <div class="task-item" onclick="earnPoints(75)">
+      <div class="task-icon-wrap" style="background:rgba(255,165,0,0.15);">💸</div>
+      <div class="task-info">
+        <div class="task-name">Make a transfer</div>
+        <div class="task-pts">+75 pts</div>
+      </div>
+      <div class="task-streak"><div style="font-size:20px;color:var(--text-muted);">→</div></div>
+    </div>
+    <div class="task-item" onclick="earnPoints(150)">
+      <div class="task-icon-wrap" style="background:rgba(10,245,165,0.15);">🏦</div>
+      <div class="task-info">
+        <div class="task-name">Add to savings pot</div>
+        <div class="task-pts">+150 pts</div>
+      </div>
+      <div class="task-streak"><div style="font-size:20px;color:var(--text-muted);">→</div></div>
+    </div>
+  </div>
+
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-score','')">🏆<br><span>Score</span></button>
+    <button class="nav-item" onclick="navTo('screen-subs','')">✨<br><span>Perks</span></button>
+    <button class="nav-item" onclick="navTo('screen-freelancer','')">💹<br><span>Earn</span></button>
+    <button class="nav-item active">🎁<br><span>Rewards</span></button>
+  </div>
+</div>
+
+<!-- ==================== BILLS ==================== -->
+<div class="screen" id="screen-bills" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Bill Payment Hub</span>
+    <span style="font-size:20px;">📋</span>
+  </div>
+  <div style="padding:0 20px 16px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;padding:12px 16px;background:rgba(10,245,165,0.06);border:1px solid rgba(10,245,165,0.15);border-radius:12px;">
+      <span style="font-size:13px;color:rgba(255,255,255,0.5);">Total paid this month</span>
+      <span style="font-size:14px;font-weight:700;color:var(--next-primary);">৳ 5,840</span>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;margin-bottom:12px;">Select Category</div>
+    <div class="bill-categories">
+      <div class="bill-cat selected" id="bill-electricity" onclick="selectBill(this,'Electricity','💡')">
+        <div class="bill-icon">💡</div>
+        <div class="bill-name">Electricity</div>
+      </div>
+      <div class="bill-cat" id="bill-gas" onclick="selectBill(this,'Gas','🔥')">
+        <div class="bill-icon">🔥</div>
+        <div class="bill-name">Gas</div>
+      </div>
+      <div class="bill-cat" id="bill-internet" onclick="selectBill(this,'Internet','📡')">
+        <div class="bill-icon">📡</div>
+        <div class="bill-name">Internet</div>
+      </div>
+      <div class="bill-cat" id="bill-mobile" onclick="selectBill(this,'Mobile Recharge','📱')">
+        <div class="bill-icon">📱</div>
+        <div class="bill-name">Mobile Recharge</div>
+      </div>
+    </div>
+  </div>
+  <div class="bill-form">
+    <div>
+      <label id="bill-acct-label">DESCO Account / Meter No.</label>
+      <input type="text" placeholder="Enter account number" id="bill-account">
+    </div>
+    <div>
+      <label>Amount (BDT)</label>
+      <input type="number" placeholder="0.00" id="bill-amount" oninput="showBillPreview()">
+    </div>
+    <div id="bill-confirm-box" style="background:rgba(10,245,165,0.08);border:1px solid rgba(10,245,165,0.2);border-radius:14px;padding:16px;display:none;">
+      <div style="font-size:13px;font-weight:700;color:var(--next-primary);margin-bottom:10px;">Payment Summary</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:rgba(255,255,255,0.5);font-size:13px;">Bill Type</span><span style="color:white;font-size:13px;font-weight:600;" id="bill-type-display">Electricity</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:rgba(255,255,255,0.5);font-size:13px;">Account</span><span style="color:white;font-size:13px;font-weight:600;" id="bill-acct-display">-</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);font-size:13px;">Amount</span><span style="color:var(--next-primary);font-size:15px;font-weight:700;" id="bill-amount-display">৳ 0</span></div>
+    </div>
+    <button class="btn-primary btn-next" onclick="payBill()">Pay Bill Now →</button>
+  </div>
+  <div style="padding:16px 20px 0;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:white;margin-top:8px;">Recent Payments</div>
+  <div class="tx-list" style="margin-top:8px;">
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(255,215,0,0.15);">💡</div><div class="tx-info"><div class="tx-name">DESCO Electricity</div><div class="tx-date">Dec 5, 11:00 AM</div></div><div class="tx-amount debit">-৳ 1,450</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(255,107,53,0.15);">🔥</div><div class="tx-info"><div class="tx-name">Titas Gas</div><div class="tx-date">Dec 4, 2:00 PM</div></div><div class="tx-amount debit">-৳ 890</div></div>
+    <div class="tx-item"><div class="tx-icon" style="background:rgba(74,159,255,0.15);">📡</div><div class="tx-info"><div class="tx-name">Grameenphone Internet</div><div class="tx-date">Dec 1, 9:00 AM</div></div><div class="tx-amount debit">-৳ 750</div></div>
+  </div>
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item" onclick="navTo('screen-cards','')">💳<br><span>Cards</span></button>
+    <button class="nav-item" onclick="navTo('screen-wallet','')">🌍<br><span>Wallet</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item active">📋<br><span>Bills</span></button>
+  </div>
+</div>
+
+<!-- ==================== SPLIT BILL ==================== -->
+<div class="screen" id="screen-split" style="background:var(--next-bg);padding-bottom:100px;">
+  <div class="status-bar" style="background:var(--next-bg);">
+    <button class="back-arrow" onclick="goBack()" style="background:none;border:none;color:white;font-size:16px;">←</button>
+    <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;">Split Bill</span>
+    <span style="font-size:20px;">🤝</span>
+  </div>
+  <div style="padding:0 20px 16px;">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;margin-bottom:12px;">Total Amount</div>
+    <div style="position:relative;margin-bottom:16px;">
+      <div style="position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700;color:rgba(255,255,255,0.4);">৳</div>
+      <input type="number" id="split-total" placeholder="0" style="padding-left:36px;font-size:24px;font-weight:700;" oninput="calcSplit()">
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:white;margin-bottom:12px;">Add Friends</div>
+  </div>
+  <div class="split-members" id="split-members-row">
+    <div class="split-member selected" onclick="toggleMember(this)">
+      <div class="split-avatar">🙂</div>
+      <div class="split-member-name">You</div>
+    </div>
+    <div class="split-member" onclick="toggleMember(this)">
+      <div class="split-avatar">😎</div>
+      <div class="split-member-name">Arif</div>
+    </div>
+    <div class="split-member" onclick="toggleMember(this)">
+      <div class="split-avatar">🎀</div>
+      <div class="split-member-name">Nadia</div>
+    </div>
+    <div class="split-member" onclick="toggleMember(this)">
+      <div class="split-avatar">🤓</div>
+      <div class="split-member-name">Rafi</div>
+    </div>
+    <div class="split-member" onclick="toggleMember(this)">
+      <div class="split-avatar">🦋</div>
+      <div class="split-member-name">Mitu</div>
+    </div>
+    <div onclick="showToast('Invite sent!')" style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;cursor:pointer;">
+      <div class="add-member-btn">＋</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.3);">Add</div>
+    </div>
+  </div>
+  <div style="padding:0 20px 16px;">
+    <div id="split-result" style="display:none;background:var(--next-card);border:1px solid rgba(10,245,165,0.15);border-radius:16px;padding:18px;margin-bottom:16px;">
+      <div style="font-size:13px;color:var(--next-primary);font-weight:700;margin-bottom:12px;">Split Result</div>
+      <div id="split-breakdown"></div>
+    </div>
+    <button class="btn-primary btn-next" id="split-btn" onclick="sendSplitRequests()" style="display:none;">Send Requests →</button>
+  </div>
+  <div class="nav-bar" style="background:var(--next-bg);">
+    <button class="nav-item" onclick="navTo('screen-dashboard','')">🏠<br><span>Home</span></button>
+    <button class="nav-item active">🤝<br><span>Split</span></button>
+    <button class="nav-item" onclick="navTo('screen-bills','')">📋<br><span>Bills</span></button>
+    <button class="nav-item" onclick="navTo('screen-savings','')">🏦<br><span>Save</span></button>
+    <button class="nav-item" onclick="navTo('screen-rewards','')">🎁<br><span>Rewards</span></button>
+  </div>
+</div>
+
+<!-- ==================== LIFECYCLE ==================== -->
+<div class="screen" id="screen-lifecycle" style="background:linear-gradient(160deg,#050A14,#0A0A1F);justify-content:center;align-items:center;text-align:center;padding:40px 28px;">
+  <div style="animation:fadeUp 0.8s ease forwards;">
+    <div style="font-size:64px;margin-bottom:16px;animation:bounce 1s ease infinite;">🎂</div>
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);margin-bottom:20px;">
+      <span style="font-size:12px;font-weight:700;color:#FFD700;">🎉 MILESTONE EVENT</span>
+    </div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:white;margin-bottom:12px;">You've turned 26!</h2>
+    <p style="font-size:15px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:24px;">Your Pubali account has automatically graduated from <strong style="color:var(--next-primary);">Next (Student)</strong> to <strong style="color:var(--pro-primary);">Pro (Young Professional)</strong></p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0;">
+      <div style="padding:12px 20px;border-radius:14px;background:rgba(10,245,165,0.1);color:var(--next-primary);border:1px solid rgba(10,245,165,0.3);font-family:'Syne',sans-serif;font-weight:700;font-size:16px;">Pubali Next</div>
+      <div style="font-size:28px;animation:bounce 1s ease infinite;">→</div>
+      <div style="padding:12px 20px;border-radius:14px;background:rgba(255,215,0,0.1);color:var(--pro-primary);border:1px solid rgba(255,215,0,0.3);font-family:'Syne',sans-serif;font-weight:700;font-size:16px;">Pubali Pro</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:16px;padding:20px;margin-bottom:24px;text-align:left;">
+      <div style="font-size:13px;font-weight:700;color:white;margin-bottom:12px;">🆕 Newly Unlocked:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,0.5);"><span>💎</span>Credit Card with 2× salary limit</div>
+        <div style="display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,0.5);"><span>📊</span>Advanced Spending Insights</div>
+        <div style="display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,0.5);"><span>💼</span>Professional Loan Products</div>
+        <div style="display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,0.5);"><span>🌍</span>Priority FX rates</div>
+        <div style="display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,0.5);"><span>🏆</span>Pubali Score boost (+50 pts)</div>
+      </div>
+    </div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;width:100%;padding:16px;border-radius:14px;border:none;cursor:pointer;" onclick="goTo('screen-dashboard');setMode('pro')">Explore Pubali Pro →</button>
+    <div style="margin-top:12px;"><span style="color:rgba(255,255,255,0.3);font-size:13px;cursor:pointer;" onclick="goTo('screen-login')">← Back to Login</span></div>
+  </div>
+</div>
+
+<!-- ==================== POT MODAL ==================== -->
+<div class="modal-overlay" id="pot-modal" onclick="closeModal('pot-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="pot-modal-title">Travel Fund 🏖️</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label>Add Amount (BDT)</label>
+        <input type="number" placeholder="500" id="pot-add-amount">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="setAmt(500)">৳ 500</button>
+        <button style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="setAmt(1000)">৳ 1,000</button>
+        <button style="flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="setAmt(2000)">৳ 2,000</button>
+      </div>
+      <button class="btn-primary btn-next" onclick="addToPot()">Add to Pot ✓</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /phone-wrap -->
+
+<script>
+// ==================== STATE ====================
+const state = {
+  mode: 'next',
+  currentScreen: 'screen-splash',
+  prevScreen: 'screen-login',
+  loanAmount: 10000,
+  skillLoanAmount: 15000,
+  selectedEMI: '3',
+  selectedPurpose: null,
+  selectedBill: 'Electricity',
+  selectedBillIcon: '💡',
+  rewardPoints: 4820,
+  pubaliScore: 672,
+  splitMembers: ['You'],
+  currentPot: 'travel'
+};
+
+// ==================== NAVIGATION ====================
+function goTo(screenId) {
+  const prev = document.querySelector('.screen.active');
+  if (prev) prev.classList.remove('active');
+  const next = document.getElementById(screenId);
+  if (next) {
+    next.classList.add('active');
+    next.scrollTop = 0;
+    state.prevScreen = state.currentScreen;
+    state.currentScreen = screenId;
+  }
+}
+
+function navTo(screenId, anchor) {
+  goTo(screenId);
+  if (anchor) {
+    setTimeout(() => {
+      const el = document.getElementById(anchor);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
+}
+
+function goBack() {
+  goTo(state.prevScreen || 'screen-dashboard');
+}
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== MODE TOGGLE ====================
+function setMode(mode) {
+  state.mode = mode;
+  const dash = document.getElementById('screen-dashboard');
+  const tabNext = document.getElementById('tab-next');
+  const tabPro = document.getElementById('tab-pro');
+  const bc = document.getElementById('balance-card');
+  const dashName = document.getElementById('dash-name');
+  const dashBalance = document.getElementById('dash-balance');
+  const dashSub = document.getElementById('dash-balance-sub');
+
+  if (mode === 'pro') {
+    dash.style.background = 'var(--pro-bg)';
+    tabNext.classList.remove('active-next');
+    tabPro.classList.add('active-pro');
+    bc.classList.add('pro-style');
+    dashBalance.textContent = '৳ 98,450';
+    dashSub.textContent = 'Credit: ৳ 32,450 available';
+    dashName.textContent = 'Rahel 💼';
+    document.querySelectorAll('#screen-dashboard .nav-bar, #screen-dashboard .status-bar').forEach(el => el.style.background = 'var(--pro-bg)');
+    document.querySelectorAll('#screen-dashboard .qa-icon').forEach(el => el.style.background = 'var(--pro-card)');
+    document.querySelectorAll('#screen-dashboard .tx-item').forEach(el => el.style.background = 'var(--pro-card)');
+  } else {
+    dash.style.background = 'var(--next-bg)';
+    tabPro.classList.remove('active-pro');
+    tabNext.classList.add('active-next');
+    bc.classList.remove('pro-style');
+    dashBalance.textContent = '৳ 24,850';
+    dashSub.textContent = '+৳ 2,340 this month';
+    dashName.textContent = 'Rahel 👋';
+    document.querySelectorAll('#screen-dashboard .nav-bar, #screen-dashboard .status-bar').forEach(el => el.style.background = 'var(--next-bg)');
+    document.querySelectorAll('#screen-dashboard .qa-icon').forEach(el => el.style.background = 'var(--next-card)');
+    document.querySelectorAll('#screen-dashboard .tx-item').forEach(el => el.style.background = 'var(--next-card)');
+  }
+}
+
+// ==================== CARD MODE ====================
+function setCardMode(mode) {
+  const nextSection = document.getElementById('next-card-section');
+  const proSection = document.getElementById('pro-card-section');
+  const tabNext = document.getElementById('card-tab-next');
+  const tabPro = document.getElementById('card-tab-pro');
+  if (mode === 'pro') {
+    nextSection.style.display = 'none';
+    proSection.style.display = 'block';
+    tabNext.classList.remove('active-next');
+    tabPro.classList.add('active-pro');
+  } else {
+    nextSection.style.display = 'block';
+    proSection.style.display = 'none';
+    tabPro.classList.remove('active-pro');
+    tabNext.classList.add('active-next');
+  }
+}
+
+// ==================== TOGGLE CONTROLS ====================
+function toggleCtrl(id, offMsg, onMsg) {
+  const el = document.getElementById(id);
+  const wasOn = el.classList.contains('on');
+  el.classList.toggle('on');
+  showToast(wasOn ? offMsg : onMsg);
+}
+
+// ==================== LIMIT SLIDER ====================
+function updateLimit(val) {
+  const formatted = parseInt(val).toLocaleString('en-IN');
+  document.getElementById('limit-display').textContent = '৳ ' + formatted;
+  const pct = ((val - 1000) / (50000 - 1000)) * 100;
+  document.getElementById('limit-display').parentElement.parentElement.querySelector('.limit-slider').style.background =
+    `linear-gradient(90deg, var(--next-primary) ${pct}%, rgba(255,255,255,0.1) ${pct}%)`;
+}
+
+// ==================== CURRENCY ====================
+const rates = { BDT:1, USD:0.00909, GBP:0.00725, EUR:0.0084 };
+function setCurrency(el, curr) {
+  document.querySelectorAll('.currency-card').forEach(c => c.classList.remove('active-curr'));
+  el.classList.add('active-curr');
+  showToast(`${curr} set as active currency`);
+}
+
+function calcExchange() {
+  const fromVal = parseFloat(document.getElementById('ex-from-val').value) || 0;
+  const fromCurr = document.getElementById('ex-from-curr').value;
+  const toCurr = document.getElementById('ex-to-curr').value;
+  const fromRate = rates[fromCurr] || 1;
+  const toRate = rates[toCurr] || 1;
+  const result = (fromVal / fromRate) * toRate;
+  document.getElementById('ex-to-val').textContent = result.toFixed(2);
+  document.getElementById('ex-rate-display').textContent = `1 ${fromCurr} = ${(toRate/fromRate).toFixed(4)} ${toCurr}`;
+}
+
+function swapCurrencies() {
+  const fc = document.getElementById('ex-from-curr');
+  const tc = document.getElementById('ex-to-curr');
+  [fc.value, tc.value] = [tc.value, fc.value];
+  calcExchange();
+}
+
+// ==================== LOANS ====================
+function changeLoanAmt(delta) {
+  state.loanAmount = Math.max(1000, Math.min(100000, state.loanAmount + delta));
+  document.getElementById('loan-amount').textContent = '৳ ' + state.loanAmount.toLocaleString();
+  updateEMI();
+}
+
+function changeSkillAmt(delta) {
+  state.skillLoanAmount = Math.max(2000, Math.min(200000, state.skillLoanAmount + delta));
+  document.getElementById('skill-loan-amount').textContent = '৳ ' + state.skillLoanAmount.toLocaleString();
+}
+
+function updateEMI() {
+  const amt = state.loanAmount;
+  const rates = { '3': 1.034, '4': 1.04, '6': 1.05 };
+  [3,4,6].forEach(m => {
+    const total = amt * rates[String(m)];
+    const monthly = Math.round(total / m);
+    const el = document.getElementById('emi-' + m);
+    if (el) el.textContent = '৳ ' + monthly.toLocaleString() + '/mo';
+  });
+}
+
+function selectEMI(el, months) {
+  document.querySelectorAll('.emi-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedEMI = months;
+}
+
+function selectPurpose(el) {
+  document.querySelectorAll('.purpose-btn').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function applyLoan(type) {
+  showToast(`${type} loan approved! Disbursed in < 5 min`);
+  earnPoints(100);
+}
+
+// ==================== SAVINGS ====================
+function showPotModal(pot) {
+  state.currentPot = pot;
+  const titles = { travel:'Travel Fund 🏖️', laptop:'Laptop Fund 💻', emergency:'Emergency Fund 🆘', custom:'Custom Pot ✨' };
+  document.getElementById('pot-modal-title').textContent = titles[pot] || 'Savings Pot';
+  document.getElementById('pot-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function setAmt(amt) {
+  document.getElementById('pot-add-amount').value = amt;
+}
+
+function addToPot() {
+  const amt = parseInt(document.getElementById('pot-add-amount').value) || 0;
+  if (amt <= 0) { showToast('Enter a valid amount'); return; }
+  showToast(`৳ ${amt.toLocaleString()} added to ${state.currentPot.charAt(0).toUpperCase() + state.currentPot.slice(1)} Fund!`);
+  earnPoints(50);
+  closeModal('pot-modal');
+}
+
+// ==================== FREELANCER ====================
+function calcUsdConvert() {
+  const usd = parseFloat(document.getElementById('usd-convert-val').value) || 0;
+  document.getElementById('bdt-convert-val').textContent = '৳ ' + (usd * 110).toLocaleString();
+}
+
+// ==================== BILLS ====================
+let currentBillEl = document.querySelector('.bill-cat.selected');
+function selectBill(el, name, icon) {
+  document.querySelectorAll('.bill-cat').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedBill = name;
+  state.selectedBillIcon = icon;
+  const labels = { 'Electricity':'DESCO Account / Meter No.', 'Gas':'Titas Customer No.', 'Internet':'ISP Account / Number', 'Mobile Recharge':'Mobile Number' };
+  document.getElementById('bill-acct-label').textContent = labels[name] || 'Account Number';
+  document.getElementById('bill-type-display').textContent = icon + ' ' + name;
+  showBillPreview();
+}
+
+function showBillPreview() {
+  const amt = document.getElementById('bill-amount').value;
+  const acct = document.getElementById('bill-account').value;
+  const box = document.getElementById('bill-confirm-box');
+  if (amt && acct) {
+    box.style.display = 'block';
+    document.getElementById('bill-acct-display').textContent = acct;
+    document.getElementById('bill-amount-display').textContent = '৳ ' + parseInt(amt).toLocaleString();
+    document.getElementById('bill-type-display').textContent = state.selectedBillIcon + ' ' + state.selectedBill;
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function payBill() {
+  const amt = document.getElementById('bill-amount').value;
+  if (!amt) { showToast('Enter amount to pay'); return; }
+  showToast(`${state.selectedBill} paid! ৳ ${parseInt(amt).toLocaleString()}`);
+  earnPoints(50);
+  document.getElementById('bill-amount').value = '';
+  document.getElementById('bill-account').value = '';
+  document.getElementById('bill-confirm-box').style.display = 'none';
+}
+
+// ==================== SPLIT ====================
+function toggleMember(el) {
+  el.classList.toggle('selected');
+  calcSplit();
+}
+
+function calcSplit() {
+  const total = parseFloat(document.getElementById('split-total').value) || 0;
+  const selected = document.querySelectorAll('#split-members-row .split-member.selected');
+  const names = Array.from(selected).map(s => s.querySelector('.split-member-name').textContent);
+  const n = names.length;
+  const result = document.getElementById('split-result');
+  const splitBtn = document.getElementById('split-btn');
+  if (total > 0 && n > 0) {
+    const each = (total / n).toFixed(2);
+    let html = '';
+    names.forEach(name => {
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,0.06);">
+        <span style="font-size:14px;color:white;font-weight:500;">${name}</span>
+        <span style="font-size:15px;font-weight:700;color:var(--next-primary);">৳ ${parseFloat(each).toLocaleString()}</span>
+      </div>`;
+    });
+    document.getElementById('split-breakdown').innerHTML = html;
+    result.style.display = 'block';
+    splitBtn.style.display = 'block';
+  } else {
+    result.style.display = 'none';
+    splitBtn.style.display = 'none';
+  }
+}
+
+function sendSplitRequests() {
+  const selected = document.querySelectorAll('#split-members-row .split-member.selected');
+  const count = selected.length - 1;
+  showToast(`${count} split request${count !== 1 ? 's' : ''} sent!`);
+  earnPoints(30);
+}
+
+// ==================== SCORE ====================
+function increaseScore() {
+  state.pubaliScore = Math.min(850, state.pubaliScore + 18);
+  document.getElementById('score-display').textContent = state.pubaliScore;
+  const pct = (state.pubaliScore - 300) / (850 - 300);
+  const offset = 314 - (314 * pct);
+  document.getElementById('score-arc').setAttribute('stroke-dashoffset', offset);
+  if (state.pubaliScore >= 700) {
+    document.querySelectorAll('.tier-card')[2].classList.add('unlocked');
+    showToast('🏆 Tier 3 Gold Unlocked! Score: ' + state.pubaliScore);
+  } else {
+    showToast('Score increased to ' + state.pubaliScore + '! Keep going!');
+  }
+}
+
+// ==================== REWARDS ====================
+function earnPoints(pts) {
+  state.rewardPoints += pts;
+  const el = document.getElementById('reward-points');
+  if (el) el.textContent = state.rewardPoints.toLocaleString();
+  showToast(`+${pts} Nibbles points earned! 🎉`);
+}
+
+// ==================== SELFIE SIMULATION ====================
+function simulateSelfie() {
+  const hint = document.getElementById('selfie-hint');
+  const uploading = document.getElementById('selfie-uploading');
+  if (hint) hint.textContent = '📸 Capturing...';
+  uploading.style.display = 'block';
+  setTimeout(() => {
+    if (hint) hint.textContent = '✓ Selfie captured!';
+    uploading.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(10,245,165,0.08);border:1px solid rgba(10,245,165,0.2);border-radius:12px;"><span style="font-size:18px;">✓</span><span style="color:var(--next-primary);font-size:14px;font-weight:600;">Liveness verified!</span></div>';
+  }, 2000);
+}
+
+// ==================== TIME ====================
+function updateTime() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const el = document.getElementById('dash-time');
+  if (el) el.textContent = h + ':' + m;
+}
+setInterval(updateTime, 30000);
+updateTime();
+
+// ==================== INIT ====================
+updateEMI();
+setTimeout(() => {
+  goTo('screen-login');
+}, 2200);
+
+// Init score arc
+setTimeout(() => {
+  const pct = (state.pubaliScore - 300) / (850 - 300);
+  const offset = 314 - (314 * pct);
+  const arc = document.getElementById('score-arc');
+  if (arc) arc.setAttribute('stroke-dashoffset', offset);
+}, 100);
+</script>
+</body>
+</html>
